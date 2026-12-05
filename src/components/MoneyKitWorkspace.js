@@ -1,5 +1,7 @@
 "use client";
 
+import { approvedIcons } from "@/lib/approved-icons";
+
 import { useCallback, useMemo, useState, useEffect, useRef } from "react";
 import {
   BUDGET_BASELINES,
@@ -54,8 +56,7 @@ const NAV_VIEWS = [
 
 const glyphs = {hub:"M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z",bundles:"M2 7l10-5 10 5-10 5z M2 12l10 5 10-5 M2 17l10 5 10-5",workspace:"M3 4h18v16H3z M3 10h18 M11 10v10",focus:"M8 3H3v5 M16 3h5v5 M3 16v5h5 M21 16v5h-5",all:"M5 2h14v20H5z M8 6h8 M8 11h2 M14 11h2 M8 16h2 M14 16h2",settings:"M12 3v3 M12 18v3 M3 12h3 M18 12h3 M5 5l3 3 M16 16l3 3 M5 19l3-3 M16 8l3-3 M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8",mortgage:"M3 10l9-7 9 7v11H3z M9 21v-8h6v8",auto:"M3 10l2-6h14l2 6v8H3z M3 12h18 M6 18v3 M18 18v3",credit:"M2 5h20v14H2z M2 10h20 M6 15h5",insurance:"M12 2l9 4v6c0 5-5 8-9 10-4-2-9-5-9-10V6z M8 12l3 3 5-6",rent:"M8 3a5 5 0 1 0 0 10 5 5 0 0 0 0-10 M12 12l9 9 M17 17l3-3",expenses:"M5 3h14v18l-3-2-4 2-4-2-3 2z M8 8h8 M8 12h8 M8 16h5",surplus:"M2 5h20v15H2z M22 11h-6v5h6",budget:"M12 3a9 9 0 1 0 9 9h-9z",emergency:"M2 12a10 10 0 0 1 20 0z M12 12v7a3 3 0 0 0 6 0",savings:"M3 13c0-6 5-8 10-8l4-2v4l3 4h2v5h-3l-2 4h-3v-3H8v3H5v-5z"};
 const bundleIcons = {cashflow:"surplus",renter:"rent",homebuyer:"mortgage",debt:"credit"};
-const approvedIconIds = new Set(["hub","bundles","workspace","mortgage","auto","credit","insurance","rent","expenses","surplus","budget","savings"]);
-function Cue({id}) {const [failed,setFailed]=useState(false);return approvedIconIds.has(id)&&!failed?<img key={id} src={`${process.env.NEXT_PUBLIC_BASE_PATH || ""}/icons/${id}.webp`} alt="" aria-hidden="true" width="64" height="64" className="sf-tool-art" onError={()=>setFailed(true)}/>:<svg aria-hidden="true" viewBox="0 0 24 24" className="sf-cue" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={glyphs[id] || glyphs.bundles}/></svg>}
+function Cue({id}) {return approvedIcons[id]?<img src={approvedIcons[id]} alt="" aria-hidden="true" width="64" height="64" className="sf-tool-art"/>:<svg aria-hidden="true" viewBox="0 0 24 24" className="sf-cue" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={glyphs[id] || glyphs.bundles}/></svg>}
 function Logo(){return <svg aria-hidden="true" viewBox="0 0 82 76" className="sf-logo"><rect x="28" y="5" width="27" height="18" rx="7" fill="#172731" stroke="#7598b9"/><rect x="12" y="20" width="58" height="38" rx="8" fill="#25483f"/><rect x="17" y="20" width="25" height="37" rx="4" fill="#f5f5f3" stroke="#7598b9"/><rect x="21" y="25" width="17" height="8" rx="2" fill="#7eaa8a"/><path d="M22 39h4m6 0h4m-14 7h4m6 0h4" stroke="#172731" strokeWidth="3" strokeLinecap="round"/><path d="M49 45V37m9 8V28m9 17V18" stroke="#7eaa8a" strokeWidth="6"/><rect x="6" y="37" width="70" height="31" rx="10" fill="#7eaa8a" stroke="#306746"/><g className="sf-kit-lid"><rect x="6" y="25" width="70" height="15" rx="7" fill="#a8d7b6" stroke="#306746"/></g><rect x="34" y="42" width="14" height="16" rx="4" fill="#172731"/><circle cx="41" cy="49" r="3" fill="#c1a475"/></svg>}
 function CombinedSnapshot({ items, onSelectModule }) {
   const total = items.reduce((acc, i) => acc + i.value, 0);
