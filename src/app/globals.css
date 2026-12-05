@@ -404,3 +404,7 @@ body::before{display:none;}
 .sf-kit-lid{transform-origin:8px 30px;transform:rotate(-26deg);animation:mk-open .9s ease-out both;}
 @keyframes mk-open{from{transform:rotate(0)}to{transform:rotate(-26deg)}}
 @media(max-width:640px){.sf-app{padding-bottom:calc(112px + env(safe-area-inset-bottom));}.sf-app .sf-nav{position:fixed;bottom:0;left:0;right:0;z-index:30;border-top:1px solid var(--line);border-radius:18px 18px 0 0;padding:6px 8px calc(6px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--surface);}.sf-app .sf-nav button{font-size:11px;min-width:0;justify-content:center;gap:4px;}.sf-app .sf-nav button span{overflow-wrap:anywhere;}.sf-app .sf-nav .sf-cue{width:18px;height:18px;}}
+
+/* Reports: print only the report, never the navigation or inputs. */
+@media print { body:has(.mk-print-report) *{visibility:hidden} body:has(.mk-print-report) .mk-print-report,body:has(.mk-print-report) .mk-print-report *{visibility:visible;color:#172731!important;background:#fff!important;box-shadow:none!important} body:has(.mk-print-report) .mk-print-report{position:absolute;left:0;top:0;width:100%;margin:0;padding:16px} .mk-print-report article{break-inside:avoid;border:1px solid #b6c3c1!important} .sf-nav{display:none!important} }
+@media(max-width:640px){.sf-app .sf-nav{grid-template-columns:repeat(4,minmax(0,1fr));}.sf-app .sf-nav button{min-height:48px;flex-direction:column;font-size:10px;gap:2px}.sf-app{padding-bottom:calc(132px + env(safe-area-inset-bottom));}}
