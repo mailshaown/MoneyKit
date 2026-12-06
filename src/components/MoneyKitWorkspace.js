@@ -1,4 +1,5 @@
 "use client";
+import Journey from "./Journey";
 import Reports from "./Reports";
 
 import { approvedIcons } from "@/lib/approved-icons";
@@ -45,6 +46,7 @@ const B = BUDGET_BASELINES;
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 const NAV_VIEWS = [
+  { id: "journey", label: "My Journey" },
   { id: "hub", label: "Overview" },
   { id: "bundles", label: "Bundles" },
   { id: "workspace", label: "My Workspace" },
@@ -157,7 +159,7 @@ export default function MoneyKitWorkspace() {
   /* Navigation & Custom Dashboard Builder ("My Workspace") state     */
   /* ---------------------------------------------------------------- */
   const initialPreset = WORKSPACE_PRESETS.find((p) => p.id === DEFAULT_PRESET_ID);
-  const [view, setView] = useState("hub");
+  const [view, setView] = useState("journey");
   const [activeModules, setActiveModules] = useState(() => [...initialPreset.modules]);
   const [customizerOpen, setCustomizerOpen] = useState(false);
   const [focusedModule, setFocusedModule] = useState("mortgage");
@@ -400,7 +402,7 @@ export default function MoneyKitWorkspace() {
           <button
             type="button"
             id="home-link"
-            onClick={() => setView("hub")}
+            onClick={() => setView("journey")}
             className="flex items-center gap-2.5 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-accent"
             aria-label="MoneyKit Home Hub"
           >
@@ -745,6 +747,7 @@ export default function MoneyKitWorkspace() {
         {/* ============================================================ */}
         {/* VIEW 2: HOME HUB                                             */}
         {/* ============================================================ */}
+        <div hidden={view!=="journey"}><Journey readouts={liveReadouts} onExplore={openInFocus} onDirectory={()=>setView("hub")} onWorkspace={()=>setView("workspace")} onApply={({goal,income,expenses:total,target,ids})=>{setActiveModules(ids);if(income!==""||total!==""){surplus.update({...income!==""?{incomeMonthly:Number(income)}:{},...total!==""?{manualExpenses:Number(total)}:{}});if(total!=="")setSyncExpenses(false);}if(target!==""){const n=Number(target);if(goal==="home")setMortgage(v=>({...v,homePrice:n}));if(goal==="car")setAuto(v=>({...v,vehiclePrice:n}));if(goal==="debt")setCard(v=>({...v,balance:n}));if(goal==="rent")rent.update({rent:n});if(goal==="secure")savings.update({name:"Emergency savings",target:n});}}}/></div>
         {view === "hub" && (
           <section aria-labelledby="hub-heading" className="space-y-10">
             <div className="rise">
