@@ -24,6 +24,7 @@ export const BUDGET_BASELINES = {
   },
   expenses: {
     items: [
+      { id: "insurance", name: "Insurance premiums", amount: 0, frequency: "monthly" }, // Enter actual premiums; avoid double-counting escrow.
       { id: "groceries", name: "Groceries", amount: 891, frequency: "monthly" }, // USDA moderate-cost plan, family avg.
       { id: "gas", name: "Gas / fuel", amount: 180, frequency: "monthly" }, // ≈ 40 gal × $4.48/gal
     ],
