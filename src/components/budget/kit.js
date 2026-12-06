@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useState, useSyncExternalStore } from "react";
-import { Segmented } from "../ui";
+import { Segmented, CalculationHelp } from "../ui";
 
 /* ------------------------------------------------------------------ */
 /* State: national-average baseline vs. custom inputs                  */
@@ -78,6 +78,7 @@ export function BudgetCard({ id, index, title, description, mode, onModeChange, 
         </div>
       </header>
       {children}
+      <CalculationHelp/>
     </article>
   );
 }
