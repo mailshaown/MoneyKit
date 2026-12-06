@@ -1,0 +1,8 @@
+import MoneyKitWorkspace from "@/components/MoneyKitWorkspace";
+import {SEO_TOOLS,SITE_URL,toolPath,toolHref} from "@/lib/seo";
+import {notFound} from "next/navigation";
+export const dynamicParams=false;
+export function generateStaticParams(){return Object.values(SEO_TOOLS).map(t=>({slug:t[0]}))}
+const lookup=slug=>Object.entries(SEO_TOOLS).find(([id,t])=>t[0]===slug);
+export async function generateMetadata({params}){const match=lookup((await params).slug);if(!match)return {};const [id,t]=match,url=SITE_URL+toolPath(id);return {title:t[1],description:t[2],alternates:{canonical:url},openGraph:{title:t[1]+" | MoneyKit",description:t[2],url,type:"website"},twitter:{card:"summary",title:t[1]+" | MoneyKit",description:t[2]}}}
+export default async function CalculatorPage({params}){const match=lookup((await params).slug);if(!match)notFound();const [id,t]=match;return <div className="relative z-10 mx-auto w-full max-w-[1240px] px-4 sm:px-6 lg:px-8"><MoneyKitWorkspace initialModule={id}/><section className="card mk-seo-guide p-5 sm:p-7" aria-labelledby="calculator-guide"><h2 id="calculator-guide">{t[3]}</h2><p>{t[2]}</p><p>{t[4]}</p><p>All values are editable educational estimates, not live offers, eligibility decisions or individualized financial advice. Review actual terms before committing.</p><p><a href={t[5]}>Learn more from the Consumer Financial Protection Bureau</a></p><h2>Explore more free financial calculators</h2><nav aria-label="Related financial calculators">{Object.keys(SEO_TOOLS).filter(k=>k!==id).map(k=><a key={k} href={toolHref(k)}>{SEO_TOOLS[k][1]}</a>)}</nav><p><a href={(process.env.NEXT_PUBLIC_BASE_PATH||"")+"/"}>MoneyKit home and guided financial journey</a></p></section></div>}
