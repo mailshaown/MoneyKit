@@ -112,6 +112,17 @@ const header=raw.match(/<header>[\s\S]*?<\/header>/)[0].replace('href="#home"','
 const appearance=script.slice(script.indexOf("const media=matchMedia"),script.indexOf("document.querySelector('.brand').addEventListener"));
 const articleTheme=appearance+"document.querySelectorAll('button[data-theme]').forEach(b=>b.addEventListener('click',()=>{themeMode=b.dataset.theme;try{localStorage.setItem('moneykit-appearance',themeMode)}catch(e){}applyTheme()}));";
 new vm.Script(articleTheme);
+ // Exercise the shared theme code against a document root and three real toggle roles.
+ const themeRoot={dataset:{theme:'light'},attributes:{},setAttribute(k,v){this.attributes[k]=v}};
+ const themeButtons=['light','dark','auto'].map(theme=>({dataset:{theme},attributes:{},setAttribute(k,v){this.attributes[k]=v}}));
+ const themeMeta={content:''},mediaStub={matches:false,addEventListener(){}};
+ const themeDoc={documentElement:themeRoot,querySelector(){return themeMeta},querySelectorAll(selector){assert.equal(selector,'button[data-theme]','Theme ARIA state must target buttons only');return themeButtons}};
+ const themeTest=vm.runInNewContext(appearance+";({set:(mode,dark)=>{themeMode=mode;media.matches=dark;applyTheme()}})",{document:themeDoc,matchMedia:()=>mediaStub,localStorage:{getItem:()=>null}});
+ for(const [mode,dark,expected] of [['light',true,'light'],['dark',false,'dark'],['auto',true,'dark'],['auto',false,'light']]){
+ themeTest.set(mode,dark);assert.equal(themeRoot.dataset.theme,expected);assert.equal(themeRoot.attributes['aria-pressed'],undefined);assert.equal(themeButtons.filter(b=>b.attributes['aria-pressed']==='true').length,1);assert.equal(themeButtons.find(b=>b.dataset.theme===mode).attributes['aria-pressed'],'true');
+ }
+ console.log('Theme accessibility regression: root has no aria-pressed; correct button state in all modes');
+
 const branding='<meta name="theme-color" content="#f3f7f5"><link rel="icon" href="'+base+'/moneykit-icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="'+base+'/moneykit-touch.png"><link rel="manifest" href="'+base+'/manifest.webmanifest">';
 const common=raw.replace(iconMatch[0],'const icons='+JSON.stringify(iconPaths)+';').replace(/<link rel="icon"[^>]*>/, '<link rel="icon" href="'+base+'/moneykit-icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="'+base+'/moneykit-touch.png"><link rel="manifest" href="'+base+'/manifest.webmanifest">').replace('href="#home"','href="'+base+'/"').replace("e.preventDefault();page='Home';search='';render();window.scrollTo(0,0)","if(location.pathname!=='/MoneyKit/'&&location.pathname!=='/MoneyKit/index.html')return;e.preventDefault();page='Home';search='';render();window.scrollTo(0,0)").replace('<footer>',nav+'<footer>').replace('Understand your money.<br><span class="accent">Own your decisions.</span>','Free financial calculators.<br><span class="accent">Own your decisions.</span>');
 const title='Free Financial Calculators & Money Planning Tools | MoneyKit',description='Explore 36 free financial calculators for mortgages, car loans, debt payoff, home equity, budgeting and savings. No signup required. See real-time results.';
