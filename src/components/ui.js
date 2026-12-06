@@ -179,12 +179,12 @@ export function NumberField({ id, label, value, onChange, min = 0, max, step = 1
 
   return (
     <div className="min-w-0" onFocus={()=>setActive(true)} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))setActive(false)}}>
-      <div className="flex items-center justify-between gap-3">
+      <div className="mk-number-row flex items-center justify-between gap-3">
         <label htmlFor={id} className="text-[0.8125rem] font-medium text-ink-2">
           {label}
         </label>
-        <div className="field-box w-[8.25rem] shrink-0">
-          {prefix && <span className="text-sm text-muted">{prefix}</span>}
+        <div className="field-box mk-number-box">
+          {prefix && <span className="mk-input-unit text-sm text-muted">{prefix}</span>}
           <input
             id={id}
             type="number"
@@ -198,7 +198,7 @@ export function NumberField({ id, label, value, onChange, min = 0, max, step = 1
             onBlur={() => setText(String(value))}
             className="text-right"
           />
-          {suffix && <span className="text-sm text-muted">{suffix}</span>}
+          {suffix && <span className="mk-input-unit text-sm text-muted">{suffix}</span>}
         </div>
       </div>
       <input
