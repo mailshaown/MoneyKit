@@ -1,5 +1,6 @@
 "use client";
 import Journey from "./Journey";
+import { GuidanceContext } from "./ui";
 import Reports from "./Reports";
 
 import { approvedIcons } from "@/lib/approved-icons";
@@ -266,7 +267,7 @@ export default function MoneyKitWorkspace() {
   /* ---------------------------------------------------------------- */
   /* Single-source card renderer (identical props across all views)   */
   /* ---------------------------------------------------------------- */
-  const renderModuleCard = (id, index = 0) => {
+  const renderOriginalModuleCard = (id, index = 0) => {
     const style = { animationDelay: `${Math.min(index * 55, 280)}ms` };
     switch (id) {
       case "mortgage":
@@ -385,6 +386,19 @@ export default function MoneyKitWorkspace() {
       default:
         return null;
     }
+  };
+
+  const renderModuleCard = (id,index=0) => {
+    const records={
+      mortgage:[mortgage,mortgageResult],auto:[auto,autoResult],credit:[card,cardResult],
+      rent:[rent.values,rentResult],expenses:[expenses.values,summarizeExpenses(expenses.values.items)],
+      surplus:[surplus.values,surplusResult],budget:[budget.values,budgetResult],
+      emergency:[emergency.values,emergencyResult],savings:[savings.values,savingsResult]
+    };
+    if(!records[id])return null;
+    const [values,result]=records[id];
+    const context={income:surplus.mode==="custom"?surplus.values.incomeMonthly:null,syncExpenses,essentials:syncEssentials?essentialTotal:emergency.values.essentials,period:surplusPeriod};
+    return <GuidanceContext.Provider key={id} value={{id,values,result,context,setIncome:n=>surplus.update({incomeMonthly:n})}}>{renderOriginalModuleCard(id,index)}</GuidanceContext.Provider>;
   };
 
   const focusIndex = Math.max(0, MODULES.findIndex((m) => m.id === focusedModule));
