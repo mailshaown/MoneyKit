@@ -47,14 +47,10 @@ const B = BUDGET_BASELINES;
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 const NAV_VIEWS = [
-  { id: "journey", label: "My Journey" },
-  { id: "hub", label: "Overview" },
-  { id: "bundles", label: "Bundles" },
-  { id: "workspace", label: "My Workspace" },
-  { id: "focus", label: "Focus Mode" },
-  { id: "all", label: "Calculators" },
+  { id: "home", label: "Home" },
+  { id: "hub", label: "Calculators" },
+  { id: "journey", label: "Journey" },
   { id: "reports", label: "Reports" },
-  { id: "settings", label: "Settings" },
 ];
 
 const glyphs = {hub:"M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z",bundles:"M2 7l10-5 10 5-10 5z M2 12l10 5 10-5 M2 17l10 5 10-5",workspace:"M3 4h18v16H3z M3 10h18 M11 10v10",focus:"M8 3H3v5 M16 3h5v5 M3 16v5h5 M21 16v5h-5",all:"M5 2h14v20H5z M8 6h8 M8 11h2 M14 11h2 M8 16h2 M14 16h2",settings:"M12 3v3 M12 18v3 M3 12h3 M18 12h3 M5 5l3 3 M16 16l3 3 M5 19l3-3 M16 8l3-3 M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8",mortgage:"M3 10l9-7 9 7v11H3z M9 21v-8h6v8",auto:"M3 10l2-6h14l2 6v8H3z M3 12h18 M6 18v3 M18 18v3",credit:"M2 5h20v14H2z M2 10h20 M6 15h5",insurance:"M12 2l9 4v6c0 5-5 8-9 10-4-2-9-5-9-10V6z M8 12l3 3 5-6",rent:"M8 3a5 5 0 1 0 0 10 5 5 0 0 0 0-10 M12 12l9 9 M17 17l3-3",expenses:"M5 3h14v18l-3-2-4 2-4-2-3 2z M8 8h8 M8 12h8 M8 16h5",surplus:"M2 5h20v15H2z M22 11h-6v5h6",budget:"M12 3a9 9 0 1 0 9 9h-9z",emergency:"M2 12a10 10 0 0 1 20 0z M12 12v7a3 3 0 0 0 6 0",savings:"M3 13c0-6 5-8 10-8l4-2v4l3 4h2v5h-3l-2 4h-3v-3H8v3H5v-5z"};
@@ -160,7 +156,9 @@ export default function MoneyKitWorkspace() {
   /* Navigation & Custom Dashboard Builder ("My Workspace") state     */
   /* ---------------------------------------------------------------- */
   const initialPreset = WORKSPACE_PRESETS.find((p) => p.id === DEFAULT_PRESET_ID);
-  const [view, setView] = useState("journey");
+  const [view, setView] = useState("home");
+  const [homeSignal,setHomeSignal]=useState(0);
+  const goHome=()=>{setHomeSignal(n=>n+1);setView("home")};
   const [activeModules, setActiveModules] = useState(() => [...initialPreset.modules]);
   const [customizerOpen, setCustomizerOpen] = useState(false);
   const [focusedModule, setFocusedModule] = useState("mortgage");
@@ -411,14 +409,14 @@ export default function MoneyKitWorkspace() {
       {/* -------------------------------------------------------------- */}
       {/* Top header & view navigation                                   */}
       {/* -------------------------------------------------------------- */}
-      <header className="flex flex-col gap-4 border-b border-line py-5 sm:flex-row sm:items-center sm:justify-between">
+      <header className="mk-site-header flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center justify-between gap-3">
           <button
             type="button"
             id="home-link"
-            onClick={() => setView("journey")}
+            onClick={goHome}
             className="flex items-center gap-2.5 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-accent"
-            aria-label="MoneyKit Home Hub"
+            aria-label="MoneyKit Home"
           >
             <Logo />
             <span className="sf-wordmark">Money<span>Kit</span>.</span>
@@ -434,13 +432,13 @@ export default function MoneyKitWorkspace() {
           className="sf-nav flex flex-wrap items-center gap-1 rounded-xl bg-surface-2 p-1"
         >
           {NAV_VIEWS.map((item) => {
-            const active = view === item.id;
+            const active = view === item.id || (item.id==="hub"&&["all","focus"].includes(view));
             return (
               <button
                 key={item.id}
                 id={`nav-${item.id}`}
                 type="button"
-                onClick={() => setView(item.id)}
+                onClick={() => item.id==="home"?goHome():setView(item.id)}
                 aria-current={active ? "page" : undefined}
                 className={`inline-flex shrink-0 items-center gap-1.5 rounded-[0.6rem] px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-all ${
                   active
@@ -448,7 +446,7 @@ export default function MoneyKitWorkspace() {
                     : "text-muted hover:text-ink"
                 }`}
               >
-                <Cue id={item.id}/><span>{item.label}</span>
+                <Cue id={item.id==="home"?"hub":item.id==="journey"?"workspace":item.id}/><span>{item.label}</span>
                 {item.id === "workspace" && (
                   <span
                     className={`num inline-flex min-w-[1.25rem] items-center justify-center rounded-full px-1.5 py-0.5 text-[0.6875rem] leading-none ${
@@ -761,7 +759,7 @@ export default function MoneyKitWorkspace() {
         {/* ============================================================ */}
         {/* VIEW 2: HOME HUB                                             */}
         {/* ============================================================ */}
-        <div hidden={view!=="journey"}><Journey readouts={liveReadouts} onExplore={openInFocus} onDirectory={()=>setView("hub")} onWorkspace={()=>setView("workspace")} onApply={({goal,income,expenses:total,target,ids})=>{setActiveModules(ids);if(income!==""||total!==""){surplus.update({...income!==""?{incomeMonthly:Number(income)}:{},...total!==""?{manualExpenses:Number(total)}:{}});if(total!=="")setSyncExpenses(false);}if(target!==""){const n=Number(target);if(goal==="home")setMortgage(v=>({...v,homePrice:n}));if(goal==="car")setAuto(v=>({...v,vehiclePrice:n}));if(goal==="debt")setCard(v=>({...v,balance:n}));if(goal==="rent")rent.update({rent:n});if(goal==="secure")savings.update({name:"Emergency savings",target:n});}}}/></div>
+        <div hidden={view!=="journey"&&view!=="home"}><Journey homeSignal={homeSignal} readouts={liveReadouts} onExplore={openInFocus} onDirectory={()=>setView("all")} onWorkspace={()=>setView("workspace")} onApply={({goal,income,expenses:total,target,ids})=>{setActiveModules(ids);if(income!==""||total!==""){surplus.update({...income!==""?{incomeMonthly:Number(income)}:{},...total!==""?{manualExpenses:Number(total)}:{}});if(total!=="")setSyncExpenses(false);}if(target!==""){const n=Number(target);if(goal==="home")setMortgage(v=>({...v,homePrice:n}));if(goal==="car")setAuto(v=>({...v,vehiclePrice:n}));if(goal==="debt")setCard(v=>({...v,balance:n}));if(goal==="rent")rent.update({rent:n});if(goal==="secure")savings.update({name:"Emergency savings",target:n});if(goal==="budget")savings.update({name:"Monthly savings plan",contribution:n});}}}/></div>
         {view === "hub" && (
           <section aria-labelledby="hub-heading" className="space-y-10">
             <div className="rise">
@@ -930,7 +928,7 @@ export default function MoneyKitWorkspace() {
                 onClick={() => setView("hub")}
                 className="font-medium text-ink-2 hover:text-ink"
               >
-                ← Back to Home Hub
+                ← Back to calculators
               </button>
               <button
                 id="focus-toggle-workspace"
@@ -952,12 +950,12 @@ export default function MoneyKitWorkspace() {
         )}
 
         {/* ============================================================ */}
-        {/* VIEW 4: ALL CALCULATORS (Complete 10-card overview)          */}
+        {/* VIEW 4: ALL CALCULATORS (Complete 9-card overview)          */}
         {/* ============================================================ */}
         {view === "all" && (
           <section aria-labelledby="all-heading" className="space-y-6">
             <div className="rise">
-              <p className="eyebrow">Complete Suite · All 10 Calculators</p>
+              <p className="eyebrow">Complete Suite · All 9 Calculators</p>
               <h1
                 id="all-heading"
                 className="mt-1.5 text-[1.875rem] leading-[1.1] font-semibold tracking-[-0.03em] sm:text-[2.25rem]"
@@ -994,6 +992,7 @@ export default function MoneyKitWorkspace() {
           </section>
         )}
       </main>
+      <footer className="mk-site-footer"><div className="mk-footer-brand"><Logo/><strong>MoneyKit</strong><span>Free financial tools. Your money, your privacy.</span></div><nav aria-label="Footer navigation"><button onClick={()=>setView("workspace")}>My Workspace</button><button onClick={()=>setView("bundles")}>Bundles</button><button onClick={()=>setView("all")}>All tools</button><button onClick={()=>setView("settings")}>Settings</button><button onClick={goHome}>How it works</button></nav><p>© MoneyKit · Educational estimates, not financial advice.</p></footer>
     </div>
   );
 }
