@@ -1,4 +1,6 @@
 import {amortizedPayment} from "./finance.js";
+import {EXTRA_TOOLS,calculateExtraTool} from "./extra-tools.js";
+export {EXTRA_TOOLS};
 const N=v=>Math.max(0,Number(v)||0),round=v=>Math.round(v*100)/100;
 const balanceAfter=(p,apr,n,k)=>{const m=amortizedPayment(p,apr,n),r=apr/1200;return Math.max(0,r===0?p-m*k:p*(1+r)**k-m*((1+r)**k-1)/r)};
 const field=(key,label,value,unit="$",max=100000000)=>({key,label,value,unit,max});
@@ -15,8 +17,10 @@ export const HOME_TOOLS={
  extra:{title:"Mortgage Extra Payments",summary:"Compare remaining payoff time and interest with extra principal.",learn:"Extra payments applied to principal can shorten payoff and reduce interest. Check lender instructions and any prepayment penalties. This model assumes a fixed rate and no fees.",fields:[amount("balance","Remaining mortgage principal",280000),rate("apr","Annual interest rate",6.3),term("months","Remaining term",300),amount("extra","Extra principal per month",200)]},
  sale:{title:"Home Sale Proceeds",summary:"Estimate net proceeds after selling costs and debt payoff.",learn:"Net proceeds are sale price minus loan payoffs and selling costs. Taxes, credits, repairs and local closing charges may affect the actual amount.",fields:[amount("price","Expected sale price",450000),amount("balance","Mortgage and lien payoff",280000),rate("costPct","Selling costs as percent of price",6),amount("other","Other closing costs and credits",3000)]}
 };
-export const HOME_DEFAULTS=Object.fromEntries(Object.entries(HOME_TOOLS).map(([id,t])=>[id,Object.fromEntries(t.fields.map(f=>[f.key,f.value]))]));
+export const ALL_EXTENDED_TOOLS={...HOME_TOOLS,...EXTRA_TOOLS};
+export const HOME_DEFAULTS=Object.fromEntries(Object.entries(ALL_EXTENDED_TOOLS).map(([id,t])=>[id,Object.fromEntries(t.fields.map(f=>[f.key,f.value]))]));
 export function calculateHomeTool(id,v){
+ if(EXTRA_TOOLS[id])return calculateExtraTool(id,v);
  const n=k=>N(v[k]),m=k=>Math.max(1,Math.round(n(k))),pmt=(p,r,t)=>amortizedPayment(p,r,t);
  let rows=[],warning="";
  const equity=n("value")-n("balance"),cltv=n("value")>0?100*(n("balance")+n(id==="heloc"?"draw":"loan"))/n("value"):null;
