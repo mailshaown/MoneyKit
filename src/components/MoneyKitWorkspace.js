@@ -2,7 +2,7 @@
 import Journey from "./Journey";
 import {SEO_TOOLS} from "@/lib/seo";
 import HomeFinanceCard from "./HomeFinanceCard";
-import {HOME_TOOLS,HOME_DEFAULTS,calculateHomeTool} from "@/lib/home-tools";
+import {ALL_EXTENDED_TOOLS,HOME_DEFAULTS,calculateHomeTool} from "@/lib/home-tools";
 import { GuidanceContext } from "./ui";
 import Reports from "./Reports";
 
@@ -394,7 +394,7 @@ export default function MoneyKitWorkspace({initialModule}) {
   };
 
   const renderModuleCard = (id,index=0) => {
-    if(HOME_TOOLS[id])return <HomeFinanceCard key={id} id={id} values={homeTools[id]} onChange={v=>setHomeTools(old=>({...old,[id]:v}))}/>;
+    if(ALL_EXTENDED_TOOLS[id])return <HomeFinanceCard key={id} id={id} values={homeTools[id]} onChange={v=>setHomeTools(old=>({...old,[id]:v}))}/>;
     const records={
       mortgage:[mortgage,mortgageResult],auto:[auto,autoResult],credit:[card,cardResult],
       rent:[rent.values,rentResult],expenses:[expenses.values,summarizeExpenses(expenses.values.items)],
@@ -473,7 +473,7 @@ export default function MoneyKitWorkspace({initialModule}) {
       </header>
 
       <main id="sf-main" ref={mainRef} tabIndex={-1} className="pt-8 pb-16">
-        {view === "reports" && <Reports modules={MODULES} activeModules={activeModules} focusedModule={focusedModule} records={Object.fromEntries(Object.entries({...Object.fromEntries(Object.keys(HOME_TOOLS).map(id=>[id,[homeTools[id],homeResults[id]]])),mortgage:[mortgage,mortgageResult],auto:[auto,autoResult],credit:[card,cardResult],rent:[rent.values,rentResult],expenses:[expenses.values,summarizeExpenses(expenses.values.items)],surplus:[{...surplus.values,syncExpenses},surplusResult],budget:[{...budget.values,syncIncome},budgetResult],emergency:[{...emergency.values,syncEssentials},emergencyResult],savings:[savings.values,savingsResult]}).map(([id,[inputs,results]])=>[id,{inputs,results,summary:liveReadouts[id]}]))}/>}
+        {view === "reports" && <Reports modules={MODULES} activeModules={activeModules} focusedModule={focusedModule} records={Object.fromEntries(Object.entries({...Object.fromEntries(Object.keys(ALL_EXTENDED_TOOLS).map(id=>[id,[homeTools[id],homeResults[id]]])),mortgage:[mortgage,mortgageResult],auto:[auto,autoResult],credit:[card,cardResult],rent:[rent.values,rentResult],expenses:[expenses.values,summarizeExpenses(expenses.values.items)],surplus:[{...surplus.values,syncExpenses},surplusResult],budget:[{...budget.values,syncIncome},budgetResult],emergency:[{...emergency.values,syncEssentials},emergencyResult],savings:[savings.values,savingsResult]}).map(([id,[inputs,results]])=>[id,{inputs,results,summary:liveReadouts[id]}]))}/>}
         {view === "settings" && <section aria-labelledby="settings-heading" className="space-y-5"><h1 id="settings-heading" className="text-3xl font-semibold">Accessibility settings</h1><div className="card sf-settings p-6 space-y-4"><label><input type="checkbox" checked={largeText} onChange={e=>setLargeText(e.target.checked)}/> Larger text</label><label><input type="checkbox" checked={highContrast} onChange={e=>setHighContrast(e.target.checked)}/> Enhanced contrast</label><label><input type="checkbox" checked={reduceMotion} onChange={e=>setReduceMotion(e.target.checked)}/> Reduce motion</label><p className="text-muted">System reduced-motion preferences are always respected.</p></div></section>}
         {view === "bundles" && <section aria-labelledby="bundles-heading" className="space-y-5"><h1 id="bundles-heading" className="text-3xl font-semibold">Financial bundles</h1><p>Choose a goal to load connected calculators. Your inputs are retained.</p><div className="grid gap-4 sm:grid-cols-2">{WORKSPACE_PRESETS.map(p=><button key={p.id} className="card sf-bundle p-6 text-left" onClick={()=>handleLoadPreset(p.id)}><Cue id={bundleIcons[p.id]}/><h2 className="text-lg font-semibold">{p.title}</h2><p className="text-muted">{p.subtitle}</p><p>{p.modules.length} connected tools →</p></button>)}<button className="card sf-bundle p-6 text-left" onClick={()=>{setActiveModules([]);setCustomizerOpen(true);setView("workspace")}}><Cue id="bundles"/><h2 className="text-lg font-semibold">Build your own</h2><p>Choose any calculators</p></button></div></section>}
         {/* ============================================================ */}
@@ -811,7 +811,7 @@ export default function MoneyKitWorkspace({initialModule}) {
 
             <label className="sf-search flex flex-col gap-2">Find a calculator<input type="search" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search calculators"/></label>
             {/* All 10 Modules Directory with live state readouts */}
-            {["Loans & Financing", "Home Equity & Financing", "Cash Flow, Budgeting & Goals"].map((groupName) => (
+            {["Loans & Financing", "Home Equity & Financing", "Auto Financing & Ownership", "Renting & Housing", "Credit Cards & Debt", "Cash Flow, Budgeting & Goals"].map((groupName) => (
               <div key={groupName} className="space-y-3">
                 <h2 className="text-sm font-semibold text-ink">{groupName}</h2>
                 <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
@@ -954,7 +954,7 @@ export default function MoneyKitWorkspace({initialModule}) {
         {view === "all" && (
           <section aria-labelledby="all-heading" className="space-y-6">
             <div className="rise">
-              <p className="eyebrow">Complete Suite · All 16 Calculators</p>
+              <p className="eyebrow">Complete Suite · All 36 Calculators</p>
               <h1
                 id="all-heading"
                 className="mt-1.5 text-[1.875rem] leading-[1.1] font-semibold tracking-[-0.03em] sm:text-[2.25rem]"
@@ -966,7 +966,7 @@ export default function MoneyKitWorkspace({initialModule}) {
             <CombinedSnapshot items={snapshot} onSelectModule={openInFocus} />
 
             <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-              {["mortgage", "auto", "credit",...Object.keys(HOME_TOOLS)].map((id, i) => renderModuleCard(id, i))}
+              {["mortgage", "auto", "credit",...Object.keys(ALL_EXTENDED_TOOLS)].map((id, i) => renderModuleCard(id, i))}
             </div>
 
             <div className="mt-14 border-t border-line pt-12">
