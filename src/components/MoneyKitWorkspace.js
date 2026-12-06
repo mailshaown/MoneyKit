@@ -18,7 +18,6 @@ import {
   calculateAutoLoan,
   calculateCreditCard,
   calculateMortgage,
-  estimateInsurance,
 } from "@/lib/finance";
 import { duration, money } from "@/lib/format";
 import {
@@ -32,7 +31,6 @@ import {
 } from "@/lib/presets";
 import AutoLoanCard from "./AutoLoanCard";
 import CreditCardCard from "./CreditCardCard";
-import InsuranceCard from "./InsuranceCard";
 import MortgageCard from "./MortgageCard";
 import Budget503020Card from "./budget/Budget503020Card";
 import EmergencyFundCard from "./budget/EmergencyFundCard";
@@ -142,7 +140,6 @@ export default function MoneyKitWorkspace() {
   const [mortgage, setMortgage] = useState(D.mortgage);
   const [auto, setAuto] = useState(D.auto);
   const [card, setCard] = useState(D.creditCard);
-  const [insurance, setInsurance] = useState(D.insurance);
 
   const rent = useBaselineState(B.rent);
   const expenses = useBaselineState(B.expenses);
@@ -177,11 +174,7 @@ export default function MoneyKitWorkspace() {
   const presetState = useMemo(() => detectPresetState(activeModules), [activeModules]);
 
   const handleLoadPreset = useCallback((presetId) => {
-    setInsurance((currIns) => {
-      const { activeIds, insurance: nextIns } = applyPresetToWorkspace(presetId, currIns);
-      setActiveModules(activeIds);
-      return nextIns;
-    });
+    setActiveModules(applyPresetToWorkspace(presetId).activeIds);
     setView("workspace");
   }, []);
 
@@ -204,10 +197,6 @@ export default function MoneyKitWorkspace() {
   const mortgageResult = useMemo(() => calculateMortgage(mortgage), [mortgage]);
   const autoResult = useMemo(() => calculateAutoLoan(auto), [auto]);
   const cardResult = useMemo(() => calculateCreditCard(card), [card]);
-  const insuranceResult = useMemo(
-    () => estimateInsurance(insurance.type, insurance[insurance.type] ?? D.insurance[insurance.type]),
-    [insurance]
-  );
 
   const loggedExpenses = useMemo(() => summarizeExpenses(expenses.values.items).total, [expenses.values.items]);
   const essentialTotal = rent.values.rent + loggedExpenses;
@@ -240,7 +229,6 @@ export default function MoneyKitWorkspace() {
       mortgage: `${money(mortgageResult.totalMonthly)}/mo`,
       auto: `${money(autoResult.monthlyPayment)}/mo`,
       credit: card.balance <= 0 ? "Paid off" : duration(cardResult.plan.months),
-      insurance: `${money(insuranceResult.monthly)}/mo (${insurance.type})`,
       rent: `${money(rentResult.moveIn)} move-in`,
       expenses: `${money(loggedExpenses)}/mo`,
       surplus: `${surplusResult.monthly >= 0 ? "+" : "-"}${money(Math.abs(surplusResult.monthly))}/mo`,
@@ -253,8 +241,6 @@ export default function MoneyKitWorkspace() {
       autoResult.monthlyPayment,
       card.balance,
       cardResult.plan.months,
-      insuranceResult.monthly,
-      insurance.type,
       rentResult.moveIn,
       loggedExpenses,
       surplusResult.monthly,
@@ -273,7 +259,6 @@ export default function MoneyKitWorkspace() {
     { label: "Mortgage", value: mortgageResult.totalMonthly, color: "var(--c1)", target: "mortgage" },
     { label: "Auto loan", value: autoResult.monthlyPayment, color: "var(--c2)", target: "auto" },
     { label: "Credit card", value: cardMonthly, color: "var(--c3)", target: "credit" },
-    { label: "Insurance", value: insuranceResult.monthly, color: "var(--c4)", target: "insurance" },
   ];
 
   /* ---------------------------------------------------------------- */
@@ -315,18 +300,6 @@ export default function MoneyKitWorkspace() {
             onReset={() => setCard(D.creditCard)}
             isDefault={same(card, D.creditCard)}
             result={cardResult}
-            style={style}
-          />
-        );
-      case "insurance":
-        return (
-          <InsuranceCard
-            key="insurance"
-            values={insurance}
-            onChange={setInsurance}
-            onReset={() => setInsurance({ ...D.insurance, type: insurance.type })}
-            isDefault={same({ ...insurance, type: "auto" }, D.insurance)}
-            result={insuranceResult}
             style={style}
           />
         );
@@ -487,7 +460,7 @@ export default function MoneyKitWorkspace() {
       </header>
 
       <main id="sf-main" ref={mainRef} tabIndex={-1} className="pt-8 pb-16">
-        {view === "reports" && <Reports modules={MODULES} activeModules={activeModules} focusedModule={focusedModule} records={Object.fromEntries(Object.entries({mortgage:[mortgage,mortgageResult],auto:[auto,autoResult],credit:[card,cardResult],insurance:[insurance,insuranceResult],rent:[rent.values,rentResult],expenses:[expenses.values,summarizeExpenses(expenses.values.items)],surplus:[{...surplus.values,syncExpenses},surplusResult],budget:[{...budget.values,syncIncome},budgetResult],emergency:[{...emergency.values,syncEssentials},emergencyResult],savings:[savings.values,savingsResult]}).map(([id,[inputs,results]])=>[id,{inputs,results,summary:liveReadouts[id]}]))}/>}
+        {view === "reports" && <Reports modules={MODULES} activeModules={activeModules} focusedModule={focusedModule} records={Object.fromEntries(Object.entries({mortgage:[mortgage,mortgageResult],auto:[auto,autoResult],credit:[card,cardResult],rent:[rent.values,rentResult],expenses:[expenses.values,summarizeExpenses(expenses.values.items)],surplus:[{...surplus.values,syncExpenses},surplusResult],budget:[{...budget.values,syncIncome},budgetResult],emergency:[{...emergency.values,syncEssentials},emergencyResult],savings:[savings.values,savingsResult]}).map(([id,[inputs,results]])=>[id,{inputs,results,summary:liveReadouts[id]}]))}/>}
         {view === "settings" && <section aria-labelledby="settings-heading" className="space-y-5"><h1 id="settings-heading" className="text-3xl font-semibold">Accessibility settings</h1><div className="card sf-settings p-6 space-y-4"><label><input type="checkbox" checked={largeText} onChange={e=>setLargeText(e.target.checked)}/> Larger text</label><label><input type="checkbox" checked={highContrast} onChange={e=>setHighContrast(e.target.checked)}/> Enhanced contrast</label><label><input type="checkbox" checked={reduceMotion} onChange={e=>setReduceMotion(e.target.checked)}/> Reduce motion</label><p className="text-muted">System reduced-motion preferences are always respected.</p></div></section>}
         {view === "bundles" && <section aria-labelledby="bundles-heading" className="space-y-5"><h1 id="bundles-heading" className="text-3xl font-semibold">Financial bundles</h1><p>Choose a goal to load connected calculators. Your inputs are retained.</p><div className="grid gap-4 sm:grid-cols-2">{WORKSPACE_PRESETS.map(p=><button key={p.id} className="card sf-bundle p-6 text-left" onClick={()=>handleLoadPreset(p.id)}><Cue id={bundleIcons[p.id]}/><h2 className="text-lg font-semibold">{p.title}</h2><p className="text-muted">{p.subtitle}</p><p>{p.modules.length} connected tools →</p></button>)}<button className="card sf-bundle p-6 text-left" onClick={()=>{setActiveModules([]);setCustomizerOpen(true);setView("workspace")}}><Cue id="bundles"/><h2 className="text-lg font-semibold">Build your own</h2><p>Choose any calculators</p></button></div></section>}
         {/* ============================================================ */}
@@ -623,8 +596,6 @@ export default function MoneyKitWorkspace() {
                         {WORKSPACE_PRESETS.find((p) => p.id === presetState.presetId)?.subtitle}
                       </span>
                       {" — "}
-                      {presetState.presetId === "renter" && "Insurance set to Renters default. "}
-                      {presetState.presetId === "homebuyer" && "Insurance set to Homeowners default. "}
                       <span>Your entered numbers persist when switching presets.</span>
                     </>
                   ) : presetState.kind === "custom" ? (
@@ -785,7 +756,7 @@ export default function MoneyKitWorkspace() {
                 Plan. Calculate. Achieve.
               </h1>
               <p className="mt-3 max-w-[58ch] text-[0.9375rem] leading-relaxed text-ink-2 sm:text-base">
-                Launch a curated workspace pack for a life milestone, or open any of the 10 client-side calculators in distraction-free Focus Mode.
+                Launch a curated workspace pack for a life milestone, or open any of the 9 client-side calculators in distraction-free Focus Mode.
               </p>
             </div>
 
@@ -826,7 +797,7 @@ export default function MoneyKitWorkspace() {
 
             <label className="sf-search flex flex-col gap-2">Find a calculator<input type="search" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search calculators"/></label>
             {/* All 10 Modules Directory with live state readouts */}
-            {["Loans & Protection", "Cash Flow, Budgeting & Goals"].map((groupName) => (
+            {["Loans & Financing", "Cash Flow, Budgeting & Goals"].map((groupName) => (
               <div key={groupName} className="space-y-3">
                 <h2 className="text-sm font-semibold text-ink">{groupName}</h2>
                 <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
@@ -981,7 +952,7 @@ export default function MoneyKitWorkspace() {
             <CombinedSnapshot items={snapshot} onSelectModule={openInFocus} />
 
             <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-              {["mortgage", "auto", "credit", "insurance"].map((id, i) => renderModuleCard(id, i))}
+              {["mortgage", "auto", "credit"].map((id, i) => renderModuleCard(id, i))}
             </div>
 
             <div className="mt-14 border-t border-line pt-12">
