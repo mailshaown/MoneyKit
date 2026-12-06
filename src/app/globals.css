@@ -485,3 +485,31 @@ body{background-color:var(--mk-preview-bg)}
 @media(max-width:360px){.mk-site-header .sf-theme-switch button span{display:none}.mk-goal{padding:10px}.mk-site-header .sf-nav button{flex-direction:column}}
 :root[data-sf-contrast="high"] .mk-goal{border-color:var(--ink);color:var(--ink);background:var(--surface)}:root[data-sf-contrast="high"] .mk-goal-copy span{color:var(--ink)}
 @media print{.mk-site-header,.mk-site-footer{display:none!important}}
+
+/* Wallet identity, resilient numeric units, and FAQ */
+.mk-wallet-logo{overflow:visible;width:58px;height:58px;flex:none}
+.mk-wallet-animated .mk-wallet-coin{animation:mk-wallet-rise 1.65s cubic-bezier(.2,.7,.3,1) both}
+.mk-wallet-animated .mk-wallet-orbit{stroke-dasharray:160;animation:mk-wallet-sweep 1.65s ease-out both}
+.mk-wallet-animated .mk-wallet-spark{animation:mk-wallet-sparkle 1.65s ease-out both}
+@keyframes mk-wallet-rise{0%{transform:translateY(27px)}60%{transform:translateY(-3px)}82%,100%{transform:translateY(0)}}
+@keyframes mk-wallet-sweep{0%{stroke-dashoffset:160;opacity:.25}75%{stroke-dashoffset:0;filter:drop-shadow(0 0 3px #46f5d0)}100%{stroke-dashoffset:0;filter:none;opacity:1}}
+@keyframes mk-wallet-sparkle{0%,38%{opacity:0}65%{opacity:1}100%{opacity:.65}}
+.sf-app .mk-number-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(9rem,46%);align-items:center;gap:10px}
+.sf-app .mk-number-box{display:flex;width:100%;min-width:0;max-width:none;align-items:center;gap:5px;padding-inline:9px}
+.sf-app .mk-number-box input{flex:1 1 0;min-width:0;width:0;padding-inline:0;font-variant-numeric:tabular-nums}
+.sf-app .mk-input-unit{flex:0 0 auto;white-space:nowrap;word-break:normal;overflow-wrap:normal;font-size:.75rem;line-height:1.2}
+.mk-help-heading{text-align:center;font-size:1.3rem!important;margin:8px 0 -12px}
+.mk-faq{border:1px solid var(--line);border-radius:20px;background:var(--surface);padding:clamp(16px,3vw,26px)}
+.mk-faq h2{font-size:1.4rem;font-weight:700;letter-spacing:-.025em}
+.mk-faq>p{color:var(--muted);font-size:.9rem;margin:4px 0 15px}
+.mk-faq details{border-top:1px solid var(--line)}
+.mk-faq summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:13px 0;cursor:pointer;font-weight:600;font-size:.9rem;list-style:none;color:var(--ink)}
+.mk-faq summary::-webkit-details-marker{display:none}
+.mk-faq summary::after{content:"+";color:var(--accent);font-size:1.3rem;flex:none}
+.mk-faq details[open] summary::after{content:"−"}
+.mk-faq details p{font-size:.875rem;line-height:1.65;color:var(--ink-2);padding:0 22px 15px 0}
+.mk-faq summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
+@container (max-width:360px){.sf-app .mk-number-row{grid-template-columns:minmax(0,1fr);gap:6px}.sf-app .mk-number-box{width:100%}}
+@media(max-width:640px){.mk-site-header .mk-wallet-logo{width:40px;height:40px}.sf-app .mk-number-row{grid-template-columns:minmax(0,1fr) minmax(8.5rem,48%)}}
+@media(max-width:360px){.sf-app .mk-number-row{grid-template-columns:1fr}.mk-faq{padding:14px}}
+@media(prefers-reduced-motion:reduce){.mk-wallet-animated .mk-wallet-coin,.mk-wallet-animated .mk-wallet-orbit,.mk-wallet-animated .mk-wallet-spark{animation:none!important}}
