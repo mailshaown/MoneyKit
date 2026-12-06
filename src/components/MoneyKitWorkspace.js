@@ -423,7 +423,7 @@ export default function MoneyKitWorkspace() {
           </button>
           <span className="inline-flex items-center gap-1.5 text-[0.6875rem] text-muted sm:hidden">
             <span className="size-1.5 rounded-full bg-accent" />
-            100% client-side
+            Plan with confidence
           </span>
         </div>
 
@@ -469,7 +469,7 @@ export default function MoneyKitWorkspace() {
             <rect x="3" y="7" width="10" height="7" rx="1.5" />
             <path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" />
           </svg>
-          State persists across views — zero APIs
+          Small steps. Smarter money decisions.
         </p>
       </header>
 
@@ -771,7 +771,7 @@ export default function MoneyKitWorkspace() {
                 Plan. Calculate. Achieve.
               </h1>
               <p className="mt-3 max-w-[58ch] text-[0.9375rem] leading-relaxed text-ink-2 sm:text-base">
-                Launch a curated workspace pack for a life milestone, or open any of the 9 client-side calculators in distraction-free Focus Mode.
+                Explore nine financial tools, compare your options and build a plan that fits your life.
               </p>
             </div>
 
