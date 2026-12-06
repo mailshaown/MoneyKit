@@ -1,5 +1,4 @@
 import MoneyKitWorkspace from "@/components/MoneyKitWorkspace";
-
-export default function Home() {
-  return <div className="relative z-10 mx-auto w-full max-w-[1240px] px-4 sm:px-6 lg:px-8 2xl:max-w-[1560px]"><MoneyKitWorkspace /></div>;
-}
+import {SEO_TOOLS,SITE_URL,toolHref} from "@/lib/seo";
+export const metadata={alternates:{canonical:SITE_URL+"/"},openGraph:{url:SITE_URL+"/"}};
+export default function Home(){return <div className="relative z-10 mx-auto w-full max-w-[1240px] px-4 sm:px-6 lg:px-8 2xl:max-w-[1560px]"><MoneyKitWorkspace/><section className="mk-seo-guide card p-5 sm:p-7" aria-labelledby="financial-calculators"><h2 id="financial-calculators">Free financial calculators and money education</h2><p>Understand your money before making a financial commitment. Explore mortgage payments, home equity, car loans, debt payoff, monthly budgeting and savings goals with editable examples and step-by-step explanations.</p><nav aria-label="All financial calculators">{Object.keys(SEO_TOOLS).map(id=><a key={id} href={toolHref(id)}>{SEO_TOOLS[id][1]}</a>)}</nav><p>MoneyKit provides educational estimates, not individualized financial advice or lender offers. Opening a dedicated calculator page starts a separate session; use the guided journey or workspace to keep related calculations together.</p></section></div>}
