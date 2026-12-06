@@ -53,7 +53,7 @@ const NAV_VIEWS = [
   { id: "reports", label: "Reports" },
 ];
 
-const glyphs = {hub:"M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z",bundles:"M2 7l10-5 10 5-10 5z M2 12l10 5 10-5 M2 17l10 5 10-5",workspace:"M3 4h18v16H3z M3 10h18 M11 10v10",focus:"M8 3H3v5 M16 3h5v5 M3 16v5h5 M21 16v5h-5",all:"M5 2h14v20H5z M8 6h8 M8 11h2 M14 11h2 M8 16h2 M14 16h2",settings:"M12 3v3 M12 18v3 M3 12h3 M18 12h3 M5 5l3 3 M16 16l3 3 M5 19l3-3 M16 8l3-3 M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8",mortgage:"M3 10l9-7 9 7v11H3z M9 21v-8h6v8",auto:"M3 10l2-6h14l2 6v8H3z M3 12h18 M6 18v3 M18 18v3",credit:"M2 5h20v14H2z M2 10h20 M6 15h5",insurance:"M12 2l9 4v6c0 5-5 8-9 10-4-2-9-5-9-10V6z M8 12l3 3 5-6",rent:"M8 3a5 5 0 1 0 0 10 5 5 0 0 0 0-10 M12 12l9 9 M17 17l3-3",expenses:"M5 3h14v18l-3-2-4 2-4-2-3 2z M8 8h8 M8 12h8 M8 16h5",surplus:"M2 5h20v15H2z M22 11h-6v5h6",budget:"M12 3a9 9 0 1 0 9 9h-9z",emergency:"M2 12a10 10 0 0 1 20 0z M12 12v7a3 3 0 0 0 6 0",savings:"M3 13c0-6 5-8 10-8l4-2v4l3 4h2v5h-3l-2 4h-3v-3H8v3H5v-5z"};
+const glyphs = {home:"M3 10l9-7 9 7v11H3z M9 21v-8h6v8",calculator:"M5 2h14v20H5z M8 6h8 M8 11h2 M14 11h2 M8 16h2 M14 16h2",route:"M4 4h2v2H4z M18 18h2v2h-2z M6 5h9a4 4 0 0 1 0 8H9a3 3 0 0 0 0 6h9",report:"M5 2h10l4 4v16H5z M14 2v5h5 M8 17v-4 M12 17V9 M16 17v-6",hub:"M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z",bundles:"M2 7l10-5 10 5-10 5z M2 12l10 5 10-5 M2 17l10 5 10-5",workspace:"M3 4h18v16H3z M3 10h18 M11 10v10",focus:"M8 3H3v5 M16 3h5v5 M3 16v5h5 M21 16v5h-5",all:"M5 2h14v20H5z M8 6h8 M8 11h2 M14 11h2 M8 16h2 M14 16h2",settings:"M12 3v3 M12 18v3 M3 12h3 M18 12h3 M5 5l3 3 M16 16l3 3 M5 19l3-3 M16 8l3-3 M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8",mortgage:"M3 10l9-7 9 7v11H3z M9 21v-8h6v8",auto:"M3 10l2-6h14l2 6v8H3z M3 12h18 M6 18v3 M18 18v3",credit:"M2 5h20v14H2z M2 10h20 M6 15h5",insurance:"M12 2l9 4v6c0 5-5 8-9 10-4-2-9-5-9-10V6z M8 12l3 3 5-6",rent:"M8 3a5 5 0 1 0 0 10 5 5 0 0 0 0-10 M12 12l9 9 M17 17l3-3",expenses:"M5 3h14v18l-3-2-4 2-4-2-3 2z M8 8h8 M8 12h8 M8 16h5",surplus:"M2 5h20v15H2z M22 11h-6v5h6",budget:"M12 3a9 9 0 1 0 9 9h-9z",emergency:"M2 12a10 10 0 0 1 20 0z M12 12v7a3 3 0 0 0 6 0",savings:"M3 13c0-6 5-8 10-8l4-2v4l3 4h2v5h-3l-2 4h-3v-3H8v3H5v-5z"};
 const bundleIcons = {cashflow:"surplus",renter:"rent",homebuyer:"mortgage",debt:"credit"};
 function Cue({id}) {return approvedIcons[id]?<img src={approvedIcons[id]} alt="" aria-hidden="true" width="64" height="64" className="sf-tool-art"/>:<svg aria-hidden="true" viewBox="0 0 24 24" className="sf-cue" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={glyphs[id] || glyphs.bundles}/></svg>}
 function Logo(){return <svg aria-hidden="true" viewBox="0 0 82 76" className="sf-logo"><rect x="28" y="5" width="27" height="18" rx="7" fill="#172731" stroke="#7598b9"/><rect x="12" y="20" width="58" height="38" rx="8" fill="#25483f"/><rect x="17" y="20" width="25" height="37" rx="4" fill="#f5f5f3" stroke="#7598b9"/><rect x="21" y="25" width="17" height="8" rx="2" fill="#7eaa8a"/><path d="M22 39h4m6 0h4m-14 7h4m6 0h4" stroke="#172731" strokeWidth="3" strokeLinecap="round"/><path d="M49 45V37m9 8V28m9 17V18" stroke="#7eaa8a" strokeWidth="6"/><rect x="6" y="37" width="70" height="31" rx="10" fill="#7eaa8a" stroke="#306746"/><g className="sf-kit-lid"><rect x="6" y="25" width="70" height="15" rx="7" fill="#a8d7b6" stroke="#306746"/></g><rect x="34" y="42" width="14" height="16" rx="4" fill="#172731"/><circle cx="41" cy="49" r="3" fill="#c1a475"/></svg>}
@@ -410,7 +410,7 @@ export default function MoneyKitWorkspace() {
       {/* Top header & view navigation                                   */}
       {/* -------------------------------------------------------------- */}
       <header className="mk-site-header flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center justify-between gap-3">
+        <div className="mk-header-brand flex items-center justify-between gap-3">
           <button
             type="button"
             id="home-link"
@@ -421,10 +421,7 @@ export default function MoneyKitWorkspace() {
             <Logo />
             <span className="sf-wordmark">Money<span>Kit</span>.</span>
           </button>
-          <span className="inline-flex items-center gap-1.5 text-[0.6875rem] text-muted sm:hidden">
-            <span className="size-1.5 rounded-full bg-accent" />
-            Plan with confidence
-          </span>
+          
         </div>
 
         <nav
@@ -446,7 +443,7 @@ export default function MoneyKitWorkspace() {
                     : "text-muted hover:text-ink"
                 }`}
               >
-                <Cue id={item.id==="home"?"hub":item.id==="journey"?"workspace":item.id}/><span>{item.label}</span>
+                <Cue id={item.id==="home"?"home":item.id==="hub"?"calculator":item.id==="journey"?"route":item.id==="reports"?"report":item.id}/><span>{item.label}</span>
                 {item.id === "workspace" && (
                   <span
                     className={`num inline-flex min-w-[1.25rem] items-center justify-center rounded-full px-1.5 py-0.5 text-[0.6875rem] leading-none ${
@@ -464,13 +461,7 @@ export default function MoneyKitWorkspace() {
         <div className="sf-theme-switch" role="group" aria-label="Color theme">
           {[["light","Light","M12 2v2 M12 20v2 M2 12h2 M20 12h2 M5 5l2 2 M17 17l2 2 M5 19l2-2 M17 7l2-2 M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10"],["dark","Dark","M20 15a9 9 0 0 1-11-11 9 9 0 1 0 11 11z"],["auto","Auto","M3 4h18v13H3z M8 21h8 M12 17v4"]].map(([value,label,path])=><button key={value} type="button" aria-pressed={theme===value} onClick={()=>setTheme(value)} title={value==="auto"?"Follow device appearance":label+" theme"}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={path}/></svg><span>{label}</span></button>)}
         </div>
-        <p className="hidden items-center gap-2 text-xs text-muted xl:flex">
-          <svg aria-hidden viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.5">
-            <rect x="3" y="7" width="10" height="7" rx="1.5" />
-            <path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" />
-          </svg>
-          Small steps. Smarter money decisions.
-        </p>
+
       </header>
 
       <main id="sf-main" ref={mainRef} tabIndex={-1} className="pt-8 pb-16">
@@ -992,7 +983,7 @@ export default function MoneyKitWorkspace() {
           </section>
         )}
       </main>
-      <footer className="mk-site-footer"><div className="mk-footer-brand"><Logo/><strong>MoneyKit</strong><span>Free financial tools. Your money, your privacy.</span></div><nav aria-label="Footer navigation"><button onClick={()=>setView("workspace")}>My Workspace</button><button onClick={()=>setView("bundles")}>Bundles</button><button onClick={()=>setView("all")}>All tools</button><button onClick={()=>setView("settings")}>Settings</button><button onClick={goHome}>How it works</button></nav><p>© MoneyKit · Educational estimates, not financial advice.</p></footer>
+      <footer className="mk-site-footer"><div className="mk-footer-brand"><Logo/><strong>MoneyKit</strong><span>Plan better. Live better.</span></div><nav aria-label="Footer navigation"><button onClick={()=>setView("workspace")}>Workspace</button><button onClick={()=>setView("bundles")}>Bundles</button><button onClick={()=>setView("all")}>All tools</button><button onClick={()=>setView("settings")}>Settings</button></nav><p>© MoneyKit · Educational estimates, not financial advice.</p></footer>
     </div>
   );
 }
