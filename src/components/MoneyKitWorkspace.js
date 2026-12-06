@@ -1,5 +1,6 @@
 "use client";
 import Journey from "./Journey";
+import {SEO_TOOLS} from "@/lib/seo";
 import HomeFinanceCard from "./HomeFinanceCard";
 import {HOME_TOOLS,HOME_DEFAULTS,calculateHomeTool} from "@/lib/home-tools";
 import { GuidanceContext } from "./ui";
@@ -134,7 +135,7 @@ function CombinedSnapshot({ items, onSelectModule }) {
   );
 }
 
-export default function MoneyKitWorkspace() {
+export default function MoneyKitWorkspace({initialModule}) {
   /* ---------------------------------------------------------------- */
   /* Persistent calculator state (shared across Hub, Workspace, Focus) */
   /* ---------------------------------------------------------------- */
@@ -160,12 +161,12 @@ export default function MoneyKitWorkspace() {
   /* Navigation & Custom Dashboard Builder ("My Workspace") state     */
   /* ---------------------------------------------------------------- */
   const initialPreset = WORKSPACE_PRESETS.find((p) => p.id === DEFAULT_PRESET_ID);
-  const [view, setView] = useState("home");
+  const [view, setView] = useState(initialModule&&MODULE_BY_ID[initialModule]?"focus":"home");
   const [homeSignal,setHomeSignal]=useState(0);
   const goHome=()=>{setHomeSignal(n=>n+1);setView("home")};
   const [activeModules, setActiveModules] = useState(() => [...initialPreset.modules]);
   const [customizerOpen, setCustomizerOpen] = useState(false);
-  const [focusedModule, setFocusedModule] = useState("mortgage");
+  const [focusedModule, setFocusedModule] = useState(initialModule&&MODULE_BY_ID[initialModule]?initialModule:"mortgage");
 
   const [theme, setTheme] = useState("auto");
   const [largeText, setLargeText] = useState(false);
