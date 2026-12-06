@@ -6,6 +6,7 @@
  * insurance tab focus) without touching any user-entered calculator values.
  */
 
+import {HOME_TOOLS} from "./home-tools.js";
 export const MODULES = [
   {
     id: "mortgage",
@@ -70,6 +71,7 @@ export const MODULES = [
     title: "Savings Goal Tracker",
     summary: "Progress bar, % saved & projected target date.",
   },
+  ...Object.entries(HOME_TOOLS).map(([id,t],i)=>({id,code:String(i+10),group:"Home Equity & Financing",title:t.title,summary:t.summary})),
 ];
 
 export const MODULE_BY_ID = Object.fromEntries(MODULES.map((m) => [m.id, m]));
