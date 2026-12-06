@@ -1,6 +1,10 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId, useState, createContext, useContext } from "react";
+import {inputSuggestions,calculationSteps,moduleGuardrail} from "@/lib/smart-guidance";
+export const GuidanceContext=createContext(null);
+export function CalculationHelp(){const c=useContext(GuidanceContext);if(!c)return null;const steps=calculationSteps(c.id,c.values,c.result,c.context);const warning=moduleGuardrail(c.id,c.values,c.result,c.context);return <div className="mk-calculation-help">{warning&&<p className="mk-guardrail" role="status">{warning}</p>}<details><summary>Show Calculation Steps</summary><ol>{steps.map((s,i)=><li key={i}><strong>{s.title}</strong><span>{s.formula}</span><b>{s.result}</b></li>)}</ol><p className="text-xs text-muted">Displayed intermediate values may be rounded. Estimates only.</p></details></div>}
+
 
 /* ------------------------------------------------------------------ */
 /* Card shell                                                          */
@@ -25,6 +29,7 @@ export function CalculatorCard({ id, index, title, description, onReset, isDefau
         <ResetButton id={`${id}-reset`} onClick={onReset} disabled={isDefault} />
       </header>
       {children}
+      <CalculationHelp/>
     </article>
   );
 }
@@ -146,6 +151,9 @@ export function Fields({ children }) {
  * users can clear the field and type freely without it snapping to 0.
  */
 export function NumberField({ id, label, value, onChange, min = 0, max, step = 1, sliderMax, prefix, suffix, hint }) {
+  const [active,setActive]=useState(false);
+  const guidance=useContext(GuidanceContext);
+  const suggestions=inputSuggestions(id,value,guidance?.values);
   const [text, setText] = useState(String(value));
   const [prev, setPrev] = useState(value);
 
@@ -170,7 +178,7 @@ export function NumberField({ id, label, value, onChange, min = 0, max, step = 1
   const fill = Math.min(100, Math.max(0, ((value - min) / (top - min)) * 100));
 
   return (
-    <div className="min-w-0">
+    <div className="min-w-0" onFocus={()=>setActive(true)} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))setActive(false)}}>
       <div className="flex items-center justify-between gap-3">
         <label htmlFor={id} className="text-[0.8125rem] font-medium text-ink-2">
           {label}
@@ -185,6 +193,7 @@ export function NumberField({ id, label, value, onChange, min = 0, max, step = 1
             min={min}
             max={max}
             step={step}
+            aria-describedby={active?`${id}-guidance`:undefined}
             onChange={(e) => commit(e.target.value)}
             onBlur={() => setText(String(value))}
             className="text-right"
@@ -205,6 +214,7 @@ export function NumberField({ id, label, value, onChange, min = 0, max, step = 1
         onChange={(e) => onChange(Number(e.target.value))}
       />
       {hint && <p className="mt-0.5 text-[0.75rem] text-muted">{hint}</p>}
+      {active&&<div id={`${id}-guidance`} className="mk-field-hint"><p>{suggestions.text}</p><div className="mk-suggestion-chips">{suggestions.chips.filter(c=>c.value>=min&&(max==null||c.value<=max)).map((c,i)=><button key={i} type="button" onClick={()=>commit(String(c.value))}>{c.label}</button>)}</div></div>}
     </div>
   );
 }
