@@ -1,0 +1,10 @@
+import {readFileSync,writeFileSync} from 'node:fs';
+import {SEO_TOOLS,SITE_URL,toolPath} from '../src/lib/seo.js';
+const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let html=readFileSync('public/financial-clarity-preview.html','utf8');
+const links=Object.entries(SEO_TOOLS).map(([id,t])=>'<a href="/MoneyKit'+toolPath(id)+'">'+escape(t[1])+'</a>').join('');
+html=html.replace('<meta name="robots" content="noindex,nofollow">','<meta name="robots" content="index,follow"><link rel="canonical" href="'+SITE_URL+'/"><meta property="og:url" content="'+SITE_URL+'/">');
+html=html.replace('<footer>','<section class="seo-directory" aria-label="Financial calculator directory"><h2>Explore detailed financial calculators</h2><p>Find individual calculator guides and detailed calculation tools.</p><div>'+links+'</div></section><footer>');
+if(!html.includes('id="quick-tool"')||!html.includes('content="index,follow"')||Object.keys(SEO_TOOLS).length!==36)throw Error('Homepage release validation failed');
+writeFileSync('out/index.html',html);
+console.log('Published Financial Clarity homepage with 36 crawlable calculator links.');
