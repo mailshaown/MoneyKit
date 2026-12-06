@@ -9,8 +9,9 @@ import { BudgetCard } from "./kit";
 const PALETTE = ["var(--c1)", "var(--c2)", "var(--c3)", "var(--c4)", "var(--c5)"];
 
 function ExpenseRow({ item, color, onChange, onRemove }) {
+  const [active,setActive]=useState(false);
   return (
-    <li className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-xl bg-surface-2/60 p-2.5 shadow-[inset_0_0_0_1px_var(--line)] @md:grid-cols-[minmax(0,1fr)_5.75rem_6.25rem_auto] @md:p-2">
+    <li onFocus={()=>setActive(true)} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))setActive(false)}} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-xl bg-surface-2/60 p-2.5 shadow-[inset_0_0_0_1px_var(--line)] @md:grid-cols-[minmax(0,1fr)_5.75rem_6.25rem_auto] @md:p-2">
       <span className="flex min-w-0 items-center gap-2 pl-1">
         <span className="size-2 shrink-0 rounded-[3px]" style={{ background: color }} />
         <input
@@ -69,6 +70,7 @@ function ExpenseRow({ item, color, onChange, onRemove }) {
           </svg>
         </span>
       </div>
+      {active&&<div className="mk-field-hint col-span-full"><p>{money(item.amount)} × {(FREQUENCIES[item.frequency]?.perMonth??1).toFixed(4)} = {money(toMonthly(item.amount,item.frequency))}/mo. {item.name.toLowerCase().includes("insurance")?"Use your actual premium; avoid counting escrow twice.":"Compare a lower or higher expense."}</p><div className="mk-suggestion-chips">{[.8,1,1.2].map((factor,i)=><button key={i} type="button" onClick={()=>onChange({amount:Math.round(item.amount*factor*100)/100})}>{money(Math.round(item.amount*factor*100)/100)}</button>)}</div></div>}
     </li>
   );
 }
