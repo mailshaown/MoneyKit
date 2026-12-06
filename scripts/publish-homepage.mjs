@@ -1,7 +1,9 @@
-import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
+import {readFileSync,writeFileSync,mkdirSync,existsSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {SEO_TOOLS,SITE_URL,toolPath} from '../src/lib/seo.js';
-import {GUIDES,TRUST,FORMULAS} from '../src/lib/authority-content.js';
+import {GUIDES,TRUST,FORMULAS,CATEGORIES,GLOSSARY} from '../src/lib/authority-content.js';
 const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const base='/MoneyKit', href=p=>base+p;
 const link=(p,t)=>'<a href="'+href(p)+'">'+escape(t)+'</a>';
@@ -14,15 +16,62 @@ new vm.Script(script);
 const registry=vm.runInNewContext(script.slice(script.indexOf('const tools={};'),script.indexOf('const state='))+';tools');
 if(entries.length!==36||Object.keys(registry).length!==36||new Set(entries.map(([id])=>idFor(id))).size!==36)throw Error('Calculator registry mismatch');
 for(const [id] of entries){const t=registry[idFor(id)];if(!t||!FORMULAS[id])throw Error('Missing tool or methodology '+id);const result=t.calc(Object.fromEntries(t.fields.map(f=>[f.k,f.v])));if(!result.rows.length||result.rows.some(r=>typeof r.v==='number'&&!Number.isFinite(r.v)))throw Error('Invalid example '+id)}
+const expected={
+auto:[{amount:12000,apr:0,months:12},0,1000],
+equity:[{value:100000,debt:120000,limit:80},0,-20000],
+mortgage:[{price:120000,down:0,apr:0,months:120,extras:100},0,1100],
+equityloan:[{amount:12000,apr:0,months:12},0,1000],
+heloc:[{amount:30000,apr:8,stress:10,months:120},0,200],
+affordability:[{income:5000,ratio:30,dti:40,debt:500,extras:500,down:10000,apr:0,months:120},0,130000],
+refinance:[{balance:12000,oldRate:0,oldMonths:12,newRate:0,newMonths:24,fees:100},0,500],
+extra:[{balance:1200,apr:0,months:12,extra:100},2,6],
+sale:[{price:100000,debt:80000,fees:5,other:1000},0,14000],
+carafford:[{budget:500,down:1000,apr:0,months:12,tax:0},0,7000],
+carlease:[{price:12000,down:0,apr:0,months:12,loanMonths:12,resale:8000,upfront:0,payment:300,fees:0},0,4000],
+autorefi:[{balance:12000,oldRate:0,oldMonths:12,newRate:0,newMonths:24,fees:0},0,500],
+autoextra:[{balance:1200,apr:0,months:12,extra:100},2,6],
+carcost:[{payment:100,insurance:100,fuel:100,maintenance:100,other:100},0,500],
+tradeequity:[{value:15000,debt:19000,price:25000,down:0},1,29000],
+cashfinance:[{price:10000,down:1000,apr:0,months:12},0,10000],
+credit:[{balance:1200,apr:0,payment:100},0,12],
+cardinterest:[{balance:3650,apr:10,days:10},0,10],
+cardminimum:[{balance:100,apr:0,payment:50},0,2],
+transfer:[{balance:5000,fee:3,months:10,payment:515,apr:20},0,0],
+utilization:[{balance:2500,limit:10000,target:20},0,25],
+consolidation:[{balance:12000,oldRate:0,oldMonths:12,newRate:0,newMonths:24,fees:0},0,500],
+purchasecredit:[{amount:1200,apr:0,months:12},0,100],
+debtcompare:[{b1:100,r1:0,m1:10,b2:100,r2:0,m2:10,budget:100},0,2],
+expenses:[{housing:100,food:100,transport:100,bills:100,other:100},0,500],
+surplus:[{income:1000,housing:200,food:100,transport:100,bills:100,other:100,savings:100},0,300],
+budget:[{income:1000},0,500],
+emergency:[{expenses:1000,months:3,saved:1000,contribution:100},0,2000],
+savings:[{target:1000,saved:200,contribution:100},2,8],
+rent:[{rent:1000,deposit:1},0,2000],
+rentafford:[{income:4000,other:2000,savings:500,utilities:200,ratio:30},0,1000],
+rentbuy:[{rent:1000,growth:0,price:12000,down:12000,apr:0,months:12,extras:100,closing:0,app:0,selling:0,years:1},1,1200],
+rentincrease:[{rent:1500,growth:5,years:3},1,56745],
+movein:[{rent:1600,deposit:1600,last:0,fees:150,moving:450,setup:0},0,3800],
+rentsplit:[{rent:2000,utilities:200,people:2,share:50},1,1100],
+rentbudget:[{income:3000,rent:1000,utilities:200,insurance:50,other:1000,savings:250},0,500]
+};
+for(const [id,[v,i,want]] of Object.entries(expected)){const actual=registry[idFor(id)].calc(v).rows[i].v;assert.ok(typeof actual==='number'&&Math.abs(actual-want)<.01,id+' expected '+want+' got '+actual)}
+assert.equal(Object.keys(expected).length,36);
+assert.equal(registry.credit.calc({balance:1000,apr:24,payment:10}).rows[0].v,'Not reached');
+assert.equal(registry.util.calc({balance:100,limit:0,target:30}).rows[0].v,'Undefined');
+console.log('36 independent expected-value checks and two edge cases passed');
+const categoryLinks=Object.entries(CATEGORIES).map(([slug,t])=>link('/categories/'+slug+'/',t.title)).join(' ');
 const directory=entries.map(([id,t])=>link(toolPath(id),t[1])).join(' ');
 const guideLinks=Object.entries(GUIDES).map(([slug,t])=>link('/learn/'+slug+'/',t.title)).join(' ');
 const trustLinks=Object.entries(TRUST).map(([slug,t])=>link('/'+slug+'/',t.title)).join(' ');
-const nav='<section class="seo-directory" aria-label="MoneyKit resources"><h2>Explore financial calculators</h2><div>'+directory+'</div><h2>Financial learning center</h2><div>'+guideLinks+'</div><h2>About and transparency</h2><div>'+trustLinks+'</div></section>';
+const nav='<section class="seo-directory" aria-label="MoneyKit resources"><h2>Explore financial calculators</h2><div>'+categoryLinks+'</div><details><summary>All 36 calculators</summary><div>'+directory+'</div></details><h2>Financial learning center</h2><div>'+guideLinks+'</div><h2>About and transparency</h2><div>'+trustLinks+' '+link('/glossary/','Financial glossary')+' '+link('/contact/','Contact and corrections')+'</div></section>';
 const schema=o=>'<script type="application/ld+json">'+JSON.stringify(o).replace(/</g,'\\u003c')+'</script>';
 const website={'@context':'https://schema.org','@type':'WebSite',name:'MoneyKit',url:SITE_URL+'/'};
 function meta(html,title,description,path,structured){const url=SITE_URL+path;return html.replace(/<title>.*?<\/title>/,'<title>'+escape(title)+'</title>').replace(/<meta name="description" content="[^"]*">/,'<meta name="description" content="'+escape(description)+'">').replace('<meta name="robots" content="noindex,nofollow">','<meta name="robots" content="index,follow"><link rel="canonical" href="'+url+'"><meta property="og:url" content="'+url+'">').replace(/<meta property="og:title" content="[^"]*">/,'<meta property="og:title" content="'+escape(title)+'">').replace(/<meta property="og:description" content="[^"]*">/,'<meta property="og:description" content="'+escape(description)+'">').replace('</head>',schema(structured)+'</head>')}
 function write(path,html){const dir='out'+path;mkdirSync(dir,{recursive:true});writeFileSync(dir+'index.html',html)}
-const common=raw.replace('<footer>',nav+'<footer>').replace('Understand your money.<br><span class="accent">Own your decisions.</span>','Free financial calculators.<br><span class="accent">Own your decisions.</span>');
+const assetDir='out/assets';mkdirSync(assetDir,{recursive:true});
+const iconMatch=script.match(/const icons=(\{[^\n]+\});/);if(!iconMatch)throw Error('Missing embedded artwork');
+const iconPaths={};for(const [key,data] of Object.entries(JSON.parse(iconMatch[1]))){const m=data.match(/^data:image\/webp;base64,(.+)$/);if(!m)throw Error('Unexpected icon format');const bytes=Buffer.from(m[1],'base64'),name=key+'-'+createHash('sha256').update(bytes).digest('hex').slice(0,12)+'.webp';writeFileSync(assetDir+'/'+name,bytes);iconPaths[key]=base+'/assets/'+name}
+const common=raw.replace(iconMatch[0],'const icons='+JSON.stringify(iconPaths)+';').replace('<footer>',nav+'<footer>').replace('Understand your money.<br><span class="accent">Own your decisions.</span>','Free financial calculators.<br><span class="accent">Own your decisions.</span>');
 const title='Free Financial Calculators & Money Planning Tools | MoneyKit',description='Explore 36 free financial calculators for mortgages, car loans, debt payoff, home equity, budgeting and savings. No signup required. See real-time results.';
 write('/',meta(common,title,description,'/',website));
 const caveat='<p>Educational estimates only. This is not a lender quote, eligibility decision or individualized financial advice. Enter actual terms and fees; check the assumptions before making a commitment.</p>';
@@ -35,6 +84,10 @@ const style=raw.slice(raw.indexOf('<style>'),raw.indexOf('</style>')+8);
 function article(path,t,body){const html='<!doctype html><html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="description"><meta name="robots" content="noindex,nofollow"><title>MoneyKit</title><meta property="og:title" content="MoneyKit"><meta property="og:description" content="MoneyKit">'+style+'</head><body><header><strong>MoneyKit</strong> · '+link('/','Home')+'</header><main><article class="panel"><h1>'+escape(t.title)+'</h1>'+body+'</article></main>'+nav+'<footer>MoneyKit · Financial education</footer></body></html>';write(path,meta(html,t.title+' | MoneyKit',t.description,path,{'@context':'https://schema.org','@type':'WebPage',name:t.title,url:SITE_URL+path}))}
 for(const [slug,t] of Object.entries(TRUST))article('/'+slug+'/',t,t.paragraphs.map(p=>'<p>'+escape(p)+'</p>').join(''));
 for(const [slug,t] of Object.entries(GUIDES))article('/learn/'+slug+'/',t,t.paragraphs.map(p=>'<p>'+escape(p)+'</p>').join('')+'<h2>Try your own numbers</h2><p>'+t.tools.map(id=>link(toolPath(id),SEO_TOOLS[id][1])).join(' · ')+'</p><p><a href="'+escape(t.source)+'">Authoritative further reading</a></p>'+caveat);
-const urls=['/',...entries.map(([id])=>toolPath(id)),...Object.keys(TRUST).map(s=>'/'+s+'/'),...Object.keys(GUIDES).map(s=>'/learn/'+s+'/')];if(new Set(urls).size!==urls.length)throw Error('Duplicate canonical URLs');
+for(const [slug,t] of Object.entries(CATEGORIES))article('/categories/'+slug+'/',t,'<p>'+escape(t.description)+'</p><h2>Choose a calculator</h2><ul>'+t.tools.map(id=>'<li>'+link(toolPath(id),SEO_TOOLS[id][1])+' — '+escape(SEO_TOOLS[id][2])+'</li>').join('')+'</ul><h2>Related education</h2><p>'+Object.entries(GUIDES).filter(([,g])=>g.tools.some(id=>t.tools.includes(id))).map(([s,g])=>link('/learn/'+s+'/',g.title)).join(' · ')+'</p>');
+article('/glossary/',{title:'Financial Glossary',description:'Plain-language definitions of common financial terms.'},'<dl>'+Object.entries(GLOSSARY).map(([k,v])=>'<dt><strong>'+escape(k)+'</strong></dt><dd>'+escape(v)+'</dd>').join('')+'</dl>');
+article('/contact/',{title:'Contact and Corrections',description:'Report a calculation error or request a correction.'},'<p>Report reproducible calculation errors or content corrections using the <a href="https://github.com/mailshaown/MoneyKit/issues">MoneyKit GitHub issue tracker</a>. Do not include personal financial information, account numbers or private documents. Include the calculator name, fictional example inputs and expected result.</p>');
+const urls=['/','/glossary/','/contact/',...Object.keys(CATEGORIES).map(s=>'/categories/'+s+'/'),...entries.map(([id])=>toolPath(id)),...Object.keys(TRUST).map(s=>'/'+s+'/'),...Object.keys(GUIDES).map(s=>'/learn/'+s+'/')];if(new Set(urls).size!==urls.length)throw Error('Duplicate canonical URLs');
 writeFileSync('out/sitemap.xml','<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+urls.map(p=>'<url><loc>'+escape(SITE_URL+p)+'</loc></url>').join('')+'</urlset>');
+for(const path of urls){const file='out'+path+'index.html';assert.ok(existsSync(file),file);const h=readFileSync(file,'utf8');assert.ok(h.includes('rel="canonical" href="'+SITE_URL+path+'"'),file+' canonical');for(const m of h.matchAll(/href="\/MoneyKit([^"?#]*)"/g)){const target='out'+m[1]+(m[1].endsWith('/')?'index.html':'');assert.ok(existsSync(target),file+' broken link '+m[1]);}}
 console.log('Authority release: '+urls.length+' indexable pages; all 36 calculator examples finite or explicitly unavailable.');
