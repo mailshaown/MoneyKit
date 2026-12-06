@@ -1,4 +1,5 @@
 // Search-friendly, descriptive content for each existing calculator.
+import {EXTRA_TOOLS} from "./extra-tools.js";
 export const SITE_URL="https://mailshaown.github.io/MoneyKit";
 export const SEO_TOOLS={
 mortgage:["mortgage-calculator","Mortgage Calculator","Estimate monthly mortgage payments including principal, interest, property tax, homeowners insurance, PMI and HOA dues.","How much will my monthly mortgage payment be?","A mortgage payment combines repayment of the borrowed amount and interest. Property taxes, insurance and association fees can add to monthly housing costs.","https://www.consumerfinance.gov/owning-a-home/loan-estimate/"],
@@ -17,6 +18,7 @@ refinance:["mortgage-refinance-calculator","Mortgage Refinance Calculator","Comp
 affordability:["home-affordability-calculator","Home Affordability Calculator","Estimate a home price using gross income, debts, monthly housing costs and down payment.","How much house can I afford?","Housing and debt ratios can help estimate a budget, but savings, living costs and lender requirements also matter. This is not preapproval.","https://www.consumerfinance.gov/ask-cfpb/how-can-i-figure-out-if-i-can-afford-to-buy-a-home-and-take-out-a-mortgage-en-118/"],
 extra:["mortgage-extra-payment-calculator","Mortgage Extra Payment Calculator","Estimate mortgage interest savings and payoff time when making additional principal payments.","How much interest can extra mortgage payments save?","Extra principal payments reduce the balance on which future interest accrues. Check how your lender applies extra payments.","https://www.consumerfinance.gov/consumer-tools/mortgages/"],
 sale:["home-sale-proceeds-calculator","Home Sale Proceeds Calculator","Estimate net proceeds from selling a home after mortgage payoff, selling costs and other closing expenses.","How much money will I get when I sell my house?","Subtract debt payoff and estimated selling costs from the sale price. Taxes and actual settlement charges may affect the result.","https://www.consumerfinance.gov/consumer-tools/mortgages/"]
+,...Object.fromEntries(Object.entries(EXTRA_TOOLS).map(([id,t])=>[id,[t.title.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/-$/,""),t.title,t.summary,"How does the "+t.title.toLowerCase()+" work?",t.learn,"https://www.consumerfinance.gov/consumer-tools/"]]))
 };
 export const toolPath=id=>"/calculators/"+SEO_TOOLS[id][0]+"/";
 export const toolHref=id=>(process.env.NEXT_PUBLIC_BASE_PATH||"")+toolPath(id);
