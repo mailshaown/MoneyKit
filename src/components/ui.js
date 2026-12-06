@@ -3,7 +3,7 @@
 import { useId, useState, createContext, useContext } from "react";
 import {inputSuggestions,calculationSteps,moduleGuardrail} from "@/lib/smart-guidance";
 export const GuidanceContext=createContext(null);
-export function CalculationHelp(){const c=useContext(GuidanceContext);if(!c)return null;const steps=calculationSteps(c.id,c.values,c.result,c.context);const warning=moduleGuardrail(c.id,c.values,c.result,c.context);return <div className="mk-calculation-help">{warning&&<p className="mk-guardrail" role="status">{warning}</p>}<details><summary>Show Calculation Steps</summary><ol>{steps.map((s,i)=><li key={i}><strong>{s.title}</strong><span>{s.formula}</span><b>{s.result}</b></li>)}</ol><p className="text-xs text-muted">Displayed intermediate values may be rounded. Estimates only.</p></details></div>}
+export function CalculationHelp(){const c=useContext(GuidanceContext);if(!c)return null;const steps=calculationSteps(c.id,c.values,c.result,c.context);const warning=moduleGuardrail(c.id,c.values,c.result,c.context);return <div className="mk-calculation-help">{(c.id==="mortgage"||c.id==="rent")&&<label className="mk-field">Monthly take-home income for affordability check (optional)<input type="number" min="0" step="100" value={c.context.income??""} placeholder="Enter monthly income" onChange={e=>c.setIncome(Math.max(0,Number(e.target.value)||0))}/><span className="text-xs text-muted">Shared with Income vs. Expenses.</span></label>}{warning&&<p className="mk-guardrail" role="status">{warning}</p>}<details><summary>Show Calculation Steps</summary><ol>{steps.map((s,i)=><li key={i}><strong>{s.title}</strong><span>{s.formula}</span><b>{s.result}</b></li>)}</ol><p className="text-xs text-muted">Displayed intermediate values may be rounded. Estimates only.</p></details></div>}
 
 
 /* ------------------------------------------------------------------ */
@@ -243,7 +243,11 @@ export function SelectField({ id, label, value, onChange, options }) {
 
 export function Segmented({ id, label, value, onChange, options, size = "md" }) {
   const groupId = useId();
+  const [active,setActive]=useState(false);
+  const guide=["emergency-months","rent-deposit","mortgage-term","auto-term"].includes(id);
+  const help=id==="emergency-months"?"Three to six months of essentials is a common planning range.":id==="rent-deposit"?"Use the deposit required by your lease; requirements vary.":"A longer loan term may reduce monthly payments but increase lifetime interest.";
   return (
+    <div className="min-w-0" onFocus={()=>setActive(true)} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))setActive(false)}}>
     <div
       id={id}
       role="radiogroup"
@@ -271,6 +275,8 @@ export function Segmented({ id, label, value, onChange, options, size = "md" }) 
           </button>
         );
       })}
+    </div>
+    {guide&&active&&<p className="mk-field-hint">{help}</p>}
     </div>
   );
 }
