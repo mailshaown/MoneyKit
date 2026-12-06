@@ -65,7 +65,7 @@ export default function MortgageCard({ values, onChange, onReset, isDefault, res
           />
         </div>
         <NumberField id="mortgage-tax" label="Property tax" suffix="%/yr" value={values.propertyTaxRate} onChange={set("propertyTaxRate")} max={5} sliderMax={3} step={0.05} />
-        <NumberField id="mortgage-insurance" label="Insurance" prefix="$" suffix="/yr" value={values.homeInsurance} onChange={set("homeInsurance")} max={50000} sliderMax={8000} step={50} />
+        <NumberField id="mortgage-insurance" label="Homeowners insurance premium" prefix="$" suffix="/yr" value={values.homeInsurance} onChange={set("homeInsurance")} max={50000} sliderMax={8000} step={50} />
         <NumberField id="mortgage-hoa" label="HOA dues" prefix="$" suffix="/mo" value={values.hoaMonthly} onChange={set("hoaMonthly")} max={5000} sliderMax={1000} step={10} />
         <NumberField
           id="mortgage-pmi"
