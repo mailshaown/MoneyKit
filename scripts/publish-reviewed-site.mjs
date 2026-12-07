@@ -35,6 +35,15 @@ function initialHub(html,p){
   if(p==='/tools/utilization/'){ main.querySelector=(s)=>s==='#demo-balance'?plain:{innerText:'Credit Utilization Lab',focus(){}}; }
   vm.runInNewContext(script,ctx,{filename:p});
   assert(/<h1\b/.test(main.innerHTML),p+' missing server-rendered heading');
+  if(p==='/'||p==='/calculators/'){
+   const targets=[...main.innerHTML.matchAll(/class="tile" href="([^"]+)"/g)].map(m=>m[1]);
+   assert.deepEqual(targets,[
+    '/MoneyKit/categories/home-equity/','/MoneyKit/categories/auto-financing/',
+    '/MoneyKit/categories/credit-debt/','/MoneyKit/categories/budget/',
+    '/MoneyKit/categories/savings/','/MoneyKit/categories/renting/'
+   ],p+' category tile destinations');
+  }
+
   return html.replace(/(<main\b[^>]*>)[\s\S]*?(<\/main>)/,(_,a,b)=>a+main.innerHTML+b).replace(/<noscript><section class="pt-related">[\s\S]*?<\/section><\/noscript>/,'');
 }
 const original=(p)=>read('out'+p+'index.html','utf8');
@@ -45,6 +54,10 @@ for(const [p,refs] of Object.entries(routes)){
  h=h.replace(/\b(href|src)=(["'])(\/(?!\/)[^"'\n]*?)\2/g,(m,k,q,v)=>k+'='+q+staticPath(v)+q);
  h=h.replace(/(["'])(\/(?:assets|icons)\/[^"']+)\1/g,(_,q,v)=>q+staticPath(v)+q);
  h=h.replace("function href(path){return path.startsWith('#')?(routes[path.slice(1)]||path):path}","function href(path){const p=path.startsWith('#')?(routes[path.slice(1)]||path):path;return p.startsWith('/')&&!p.startsWith('//')&&!p.startsWith('/MoneyKit/')?'/MoneyKit'+p:p}");
+ // Category tiles interpolate their slug at runtime, so normalize the *completed* URL.
+ const rawTile=`href="/categories/'+g.id+'/"`;
+ const normalizedTile=`href="'+href('/categories/'+g.id+'/')+'"`;
+ h=h.replace(rawTile,normalizedTile);
  h=h.replace("const routeKey=url=>paths[url]", "const routeKey=value=>{const url=value.replace(/^\\/MoneyKit(?=\\/|$)/,'');return paths[url]");
  h=h.replace("?'credit':'finance'):null);", "?'credit':'finance'):null);};");
  h=h.replace("if(!first){h.focus({preventScroll:true});scrollTo(0,0)}first=false;","if(!first&&h){h.focus({preventScroll:true});scrollTo(0,0)}first=false;");
