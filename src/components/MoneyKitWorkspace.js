@@ -8,7 +8,7 @@ import Reports from "./Reports";
 
 import { approvedIcons } from "@/lib/approved-icons";
 
-import { useCallback, useMemo, useState, useEffect, useRef, useId } from "react";
+import { useCallback, useMemo, useState, useEffect, useRef } from "react";
 import {
   BUDGET_BASELINES,
   calculate503020,
@@ -59,7 +59,7 @@ const NAV_VIEWS = [
 const glyphs = {home:"M3 10l9-7 9 7v11H3z M9 21v-8h6v8",calculator:"M5 2h14v20H5z M8 6h8 M8 11h2 M14 11h2 M8 16h2 M14 16h2",route:"M4 4h2v2H4z M18 18h2v2h-2z M6 5h9a4 4 0 0 1 0 8H9a3 3 0 0 0 0 6h9",report:"M5 2h10l4 4v16H5z M14 2v5h5 M8 17v-4 M12 17V9 M16 17v-6",hub:"M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z",bundles:"M2 7l10-5 10 5-10 5z M2 12l10 5 10-5 M2 17l10 5 10-5",workspace:"M3 4h18v16H3z M3 10h18 M11 10v10",focus:"M8 3H3v5 M16 3h5v5 M3 16v5h5 M21 16v5h-5",all:"M5 2h14v20H5z M8 6h8 M8 11h2 M14 11h2 M8 16h2 M14 16h2",settings:"M12 3v3 M12 18v3 M3 12h3 M18 12h3 M5 5l3 3 M16 16l3 3 M5 19l3-3 M16 8l3-3 M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8",mortgage:"M3 10l9-7 9 7v11H3z M9 21v-8h6v8",auto:"M3 10l2-6h14l2 6v8H3z M3 12h18 M6 18v3 M18 18v3",credit:"M2 5h20v14H2z M2 10h20 M6 15h5",insurance:"M12 2l9 4v6c0 5-5 8-9 10-4-2-9-5-9-10V6z M8 12l3 3 5-6",rent:"M8 3a5 5 0 1 0 0 10 5 5 0 0 0 0-10 M12 12l9 9 M17 17l3-3",expenses:"M5 3h14v18l-3-2-4 2-4-2-3 2z M8 8h8 M8 12h8 M8 16h5",surplus:"M2 5h20v15H2z M22 11h-6v5h6",budget:"M12 3a9 9 0 1 0 9 9h-9z",emergency:"M2 12a10 10 0 0 1 20 0z M12 12v7a3 3 0 0 0 6 0",savings:"M3 13c0-6 5-8 10-8l4-2v4l3 4h2v5h-3l-2 4h-3v-3H8v3H5v-5z"};
 const bundleIcons = {cashflow:"surplus",renter:"rent",homebuyer:"mortgage",debt:"credit"};
 function Cue({id}) {return approvedIcons[id]?<img src={approvedIcons[id]} alt="" aria-hidden="true" width="64" height="64" className="sf-tool-art"/>:<svg aria-hidden="true" viewBox="0 0 24 24" className="sf-cue" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={glyphs[id] || glyphs.bundles}/></svg>}
-function Logo({animated=false}){const uid=useId();return <svg aria-hidden="true" viewBox="0 0 100 100" className={"sf-logo mk-wallet-logo "+(animated?"mk-wallet-animated":"")}><defs><linearGradient id={uid+"wallet"} x1="0" y1="0" x2="1" y2="1"><stop stopColor="#13bcb1"/><stop offset=".55" stopColor="#087e83"/><stop offset="1" stopColor="#144d70"/></linearGradient><linearGradient id={uid+"coin"} x1="0" y1="0" x2=".8" y2="1"><stop stopColor="#fff2a0"/><stop offset=".48" stopColor="#ffc73e"/><stop offset="1" stopColor="#d98a12"/></linearGradient><linearGradient id={uid+"orbit"}><stop stopColor="#159ebc"/><stop offset=".5" stopColor="#46f5d0"/><stop offset="1" stopColor="#a9ffe3"/></linearGradient></defs><ellipse cx="50" cy="79" rx="31" ry="6" fill="#072d3a" opacity=".2"/><rect x="25" y="31" width="49" height="34" rx="7" fill="#386cb5" stroke="#71d8ff" strokeWidth="1.5" transform="rotate(-13 25 31)"/><rect x="22" y="37" width="54" height="29" rx="6" fill="#80b9c8" stroke="#c5f9ff" strokeWidth="1.4" transform="rotate(-4 22 37)"/><g className="mk-wallet-coin"><circle cx="53" cy="30" r="18" fill={"url(#"+uid+"coin)"} stroke="#ffe894" strokeWidth="2"/><circle cx="53" cy="30" r="14" fill="none" stroke="#fff2b4" strokeWidth="1.3"/><path d="M53 19v22m6-16c-3-5-13-4-12 2 1 4 12 2 12 7 0 6-10 7-13 2" fill="none" stroke="#fffbe5" strokeWidth="3.3" strokeLinecap="round"/></g><rect x="17" y="43" width="65" height="36" rx="10" fill={"url(#"+uid+"wallet)"} stroke="#4de4ce" strokeWidth="1.5"/><rect x="21" y="47" width="57" height="28" rx="7" fill="none" stroke="#84e5d1" strokeDasharray="3 3" opacity=".55"/><rect x="65" y="55" width="23" height="16" rx="6" fill="#119c97" stroke="#66e6d1" strokeWidth="1.4"/><circle cx="76" cy="63" r="4.8" fill={"url(#"+uid+"coin)"}/><path d="M13 67C-1 93 77 94 93 56" fill="none" stroke={"url(#"+uid+"orbit)"} strokeWidth="3.2" strokeLinecap="round" className="mk-wallet-orbit"/><g className="mk-wallet-spark" stroke="#ffd46a" strokeWidth="2.4" strokeLinecap="round"><path d="M73 13l3-6m4 12 6-3m-4 11h6"/></g></svg>}
+function Logo(){const base=process.env.NEXT_PUBLIC_BASE_PATH||"";return <img src={base+"/moneykit-icon.svg"} alt="" width="44" height="44" className="sf-logo" /> }
 function CombinedSnapshot({ items, onSelectModule }) {
   const total = items.reduce((acc, i) => acc + i.value, 0);
   const safeTotal = total || 1;
@@ -424,10 +424,10 @@ export default function MoneyKitWorkspace({initialModule}) {
             id="home-link"
             onClick={goHome}
             className="flex items-center gap-2.5 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-accent"
-            aria-label="MoneyKit Home"
+            aria-label="Payoff Toolbox Home"
           >
-            <Logo animated />
-            <span className="sf-wordmark">Money<span>Kit</span></span>
+            <Logo />
+            <span className="sf-wordmark">Payoff <span>Toolbox</span></span>
           </button>
           
         </div>
@@ -991,7 +991,7 @@ export default function MoneyKitWorkspace({initialModule}) {
           </section>
         )}
       </main>
-      <footer className="mk-site-footer"><div className="mk-footer-brand"><Logo/><strong>MoneyKit</strong><span>Plan better. Live better.</span></div><nav aria-label="Footer navigation"><button onClick={()=>setView("workspace")}>Workspace</button><button onClick={()=>setView("bundles")}>Bundles</button><button onClick={()=>setView("all")}>All tools</button><button onClick={()=>setView("settings")}>Settings</button></nav><p>© MoneyKit · Educational estimates, not financial advice.</p></footer>
+      <footer className="mk-site-footer"><div className="mk-footer-brand"><Logo/><strong>Payoff Toolbox</strong><span>Plan better. Live better.</span></div><nav aria-label="Footer navigation"><button onClick={()=>setView("workspace")}>Workspace</button><button onClick={()=>setView("bundles")}>Bundles</button><button onClick={()=>setView("all")}>All tools</button><button onClick={()=>setView("settings")}>Settings</button></nav><p>© Payoff Toolbox · Educational estimates, not financial advice.</p></footer>
     </div>
   );
 }

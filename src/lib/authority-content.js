@@ -38,16 +38,16 @@ export const FORMULAS={
 };
 export const TRUST={
   "about": {
-    "title": "About MoneyKit",
-    "description": "Learn what MoneyKit is and how it helps people understand financial decisions.",
+    "title": "About Payoff Toolbox",
+    "description": "Learn what Payoff Toolbox is and how it helps people understand financial decisions.",
     "paragraphs": [
-      "MoneyKit is a free financial education and calculation website. Its purpose is to help people understand costs, compare options and ask better questions before committing to financial products.",
-      "MoneyKit is not a lender, broker or financial adviser. Calculations are illustrative models, not offers or approvals."
+      "Payoff Toolbox is a free financial education and calculation website. Its purpose is to help people understand costs, compare options and ask better questions before committing to financial products.",
+      "Payoff Toolbox is not a lender, broker or financial adviser. Calculations are illustrative models, not offers or approvals."
     ]
   },
   "methodology": {
     "title": "Calculation Methodology",
-    "description": "Understand MoneyKit formulas, assumptions and model limitations.",
+    "description": "Understand Payoff Toolbox formulas, assumptions and model limitations.",
     "paragraphs": [
       "Calculations use values entered by the user. Blank fields are not treated as confirmed zero amounts; enter zero explicitly for costs that do not apply.",
       "Fixed-rate payment models assume regular monthly payments and constant rates. The annual rate is divided by twelve; fees and insurance are included only where the model explicitly requests them. Actual lender calculations may differ.",
@@ -57,25 +57,25 @@ export const TRUST={
   },
   "editorial": {
     "title": "Editorial Standards",
-    "description": "MoneyKit's approach to transparent financial education and references.",
+    "description": "Payoff Toolbox's approach to transparent financial education and references.",
     "paragraphs": [
-      "MoneyKit aims to explain financial concepts in plain language, distinguish examples from personal inputs and identify important assumptions. References point readers to authoritative consumer education resources such as the Consumer Financial Protection Bureau.",
+      "Payoff Toolbox aims to explain financial concepts in plain language, distinguish examples from personal inputs and identify important assumptions. References point readers to authoritative consumer education resources such as the Consumer Financial Protection Bureau.",
       "Content is educational and is not represented as independently reviewed by a licensed financial professional. Verify terms with the relevant lender or qualified professional."
     ]
   },
   "privacy": {
     "title": "Privacy Policy",
-    "description": "How MoneyKit handles calculator inputs and website access.",
+    "description": "How Payoff Toolbox handles calculator inputs and website access.",
     "paragraphs": [
-      "Calculator inputs on the interactive MoneyKit pages are processed in the browser and held in memory for the current page session. MoneyKit does not require an account or send calculator inputs to a server. Refreshing or leaving the page may clear entries.",
+      "Calculator inputs on the interactive Payoff Toolbox pages are processed in the browser and held in memory for the current page session. Payoff Toolbox does not require an account or send calculator inputs to a server. Refreshing or leaving the page may clear entries.",
       "The website is hosted on GitHub Pages; the hosting provider may process ordinary connection information. External educational links are subject to their own privacy policies. Printed or saved reports remain under your control."
     ]
   },
   "disclaimer": {
     "title": "Financial Disclaimer",
-    "description": "Understand the limitations of MoneyKit financial estimates.",
+    "description": "Understand the limitations of Payoff Toolbox financial estimates.",
     "paragraphs": [
-      "MoneyKit provides educational estimates, not individualized financial, legal or tax advice. Results depend on the accuracy of your inputs and the assumptions described on each calculator page.",
+      "Payoff Toolbox provides educational estimates, not individualized financial, legal or tax advice. Results depend on the accuracy of your inputs and the assumptions described on each calculator page.",
       "Actual rates, fees, eligibility, credit terms, taxes and future costs can vary. Review official documents and consult an appropriate qualified professional before making commitments."
     ]
   }

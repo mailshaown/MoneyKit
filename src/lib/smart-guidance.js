@@ -7,7 +7,7 @@ const months=n=>Number.isFinite(n)?n+" months":"Not reached";
 const chip=(value,label)=>({value,label});
 export function inputSuggestions(id,value,context={}){
  const v=Number(value)||0, price=context.homePrice||0, car=context.vehiclePrice||0;
- const fixed=(baseline,options,unit="money",note="")=>({text:"Illustrative MoneyKit baseline: "+(unit==="percent"?pct(baseline):usd(baseline))+". "+note,chips:options.map(n=>chip(n,unit==="percent"?pct(n):usd(n)))});
+ const fixed=(baseline,options,unit="money",note="")=>({text:"Illustrative Payoff Toolbox baseline: "+(unit==="percent"?pct(baseline):usd(baseline))+". "+note,chips:options.map(n=>chip(n,unit==="percent"?pct(n):usd(n)))});
  switch(id){
  case "mortgage-price":return fixed(F.mortgage.homePrice,[250000,420000,600000]);
  case "mortgage-down":return {text:"Illustrative baseline: 15%. Conventional loans generally avoid initial PMI at 20% down.",chips:[10,15,20].map(n=>chip(n,n+"%"+(price?" ("+usd(price*n/100)+")":"")))};
