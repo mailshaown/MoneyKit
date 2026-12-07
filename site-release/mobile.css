@@ -98,6 +98,7 @@
   main .report-controls > button { flex: 1 1 auto; }
   main .report-controls select { inline-size: 100%; }
   main .report-paper :is(th, td) { padding: .35rem; }
+  main .report-paper :is(th, td):last-child { min-inline-size: 12ch; }
 
   main .timeline-legend { flex-wrap: wrap; }
   .pt-breadcrumb li:last-child { flex-shrink: 1; }
