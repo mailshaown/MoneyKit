@@ -11,6 +11,7 @@ const reportAdapter=read('site-release/report-adapter.js','utf8');
 const contact=JSON.parse(read('site-release/contact.json','utf8'));
 assert(!contact.endpoint||/^https:\/\/formspree\.io\/f\/[a-z0-9]+$/i.test(contact.endpoint),'Invalid public contact endpoint');
 const css=read('site-release/report.css','utf8');
+const mobileCss=read('site-release/mobile.css','utf8');
 const sitemap=read('out/sitemap.xml','utf8');
 const existing=[...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1].slice(SITE_URL.length));
 const expected=new Set(existing);
@@ -97,6 +98,9 @@ for(const [p,refs] of Object.entries(routes)){
   // First render schedules the observer after the page is ready; edits keep the preview in sync.
   assert(h.includes('${reportToolbar()}')&&h.includes('PayoffReport.pdf'),p);
  }
+ // Add responsive styles after the existing route-specific rules without touching page content.
+ h=h.replace('</head>','<link rel="stylesheet" href="'+BASE+'/site-assets/mobile.css"></head>');
+ assert(h.includes('<meta name="viewport" content="width=device-width,initial-scale=1">'),p+' mobile viewport');
  h=h.replace('</body>',initMotion+'</body>');
  for(const m of h.matchAll(/<script>([\s\S]*?)<\/script>/g))new vm.Script(m[1],{filename:p});
  assert(!h.includes('mailshaown@gmail.com'),p+' contains private recipient');
@@ -107,6 +111,7 @@ for(const [p,refs] of Object.entries(routes)){
 mkdir('out/site-assets',{recursive:true});
 write('out/site-assets/report.js',read('site-release/report.js'));
 write('out/site-assets/report.css',css);
+write('out/site-assets/mobile.css',mobileCss);
 write('out/sitemap.xml',sitemap.replace('</urlset>',hubs.map(p=>'<url><loc>'+SITE_URL+p+'</loc></url>').join('')+'</urlset>'));
 for(const p of newURLs){
  assert(exists('out'+p+'index.html'));

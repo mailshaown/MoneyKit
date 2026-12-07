@@ -1,0 +1,109 @@
+/* Phone and small-tablet layout. Keep all pages and navigation links in the HTML. */
+@media screen and (max-width: 50rem) {
+  .toprow,
+  header > .row:has(> .appearance) {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: .5rem;
+    align-items: center;
+  }
+
+  header .brand {
+    min-inline-size: 0;
+    min-block-size: 44px;
+    gap: .4rem;
+    font-size: clamp(1rem, 4.5vw, 1.375rem);
+    line-height: 1.1;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  header .brand .wordmark { font-size: inherit; }
+  header .brand > svg {
+    width: clamp(32px, 8vw, 40px);
+    height: auto;
+    flex: none;
+  }
+
+  header .appearance {
+    display: grid;
+    grid-template-columns: repeat(3, auto);
+    gap: 2px;
+    padding: 2px;
+  }
+
+  header .appearance button[data-theme] {
+    padding: 4px;
+    font-size: .8125rem;
+  }
+
+  header .appearance button[data-theme]:not([aria-pressed="true"]) {
+    color: var(--ink);
+    background: transparent;
+    border: 1px solid transparent;
+  }
+
+  header nav.pt-primary {
+    grid-template-columns: minmax(44px, .85fr) minmax(44px, 1.26fr) minmax(44px, 1.18fr) minmax(44px, .8fr) minmax(44px, 1fr) !important;
+    gap: 2px;
+    border-block-start: 1px solid var(--line);
+    padding-block-start: .25rem;
+  }
+
+  header nav.pt-primary > a {
+    flex-flow: column nowrap;
+    gap: .2rem;
+    font-size: clamp(.75rem, 2.9vw, .875rem);
+    line-height: 1.2;
+    min-block-size: 3.625rem;
+    min-inline-size: 0;
+    padding: 4px 1px;
+  }
+
+  header nav.pt-primary > a > span { overflow-wrap: normal; }
+
+  main .scroll {
+    max-inline-size: 100%;
+    overflow: auto;
+    overscroll-behavior-inline: contain;
+  }
+}
+
+@media screen and (max-width: 36rem) {
+  /* Keep the original home tile illustrations, with room for the text beside them. */
+  main .tile {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    align-content: center;
+    gap: .75rem;
+    min-block-size: 5rem;
+    padding: .75rem;
+  }
+
+  main .tile .copy { padding: 0; }
+  main .tile .arrow { position: static; }
+
+  main .methodology-card .methodology-prose { padding-inline-start: 0; }
+  main .panel, main .inline-calc, main .visual-block, main .report-paper { min-inline-size: 0; }
+  main .search, main .search input, main .fields input, main .fields select,
+  main .issue-form :is(input, select, textarea), main .report-controls > label {
+    inline-size: 100%;
+    min-inline-size: 0;
+  }
+
+  main input:not([type="checkbox"], [type="radio"], [type="range"], [type="hidden"]),
+  main select { min-block-size: 44px; }
+
+  main .report-controls > button { flex: 1 1 auto; }
+  main .report-controls select { inline-size: 100%; }
+  main .report-paper :is(th, td) { padding: .35rem; }
+
+  main .timeline-legend { flex-wrap: wrap; }
+  .pt-breadcrumb li:last-child { flex-shrink: 1; }
+}
+
+@media screen and (max-width: 22rem) {
+  header .brand > svg { width: 28px; }
+  header nav.pt-primary > a { font-size: .7rem; }
+}
